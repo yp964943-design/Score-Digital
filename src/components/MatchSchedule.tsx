@@ -41,6 +41,24 @@ interface MatchScheduleProps {
 
 export const defaultScheduleItems: Omit<ScheduledMatch, "id">[] = [
   {
+    datetime: new Date(Date.now() + 1000 * 60 * 15).toISOString().slice(0, 16),
+    court: "Lapangan 1 (Arena Utama)",
+    sport: SportType.BADMINTON,
+    mode: GameMode.DOUBLES,
+    targetPoints: 42,
+    bestOfSets: 1,
+    deuceEnabled: false,
+    playerNames: {
+      teamAName: "PB Garuda",
+      teamA: ["Fajar Alfian", "Rian Ardianto"],
+      teamBName: "PB Rajawali",
+      teamB: ["Bagas Maulana", "Muhammad Shohibul Fikri"],
+    },
+    stage: "Final Ganda",
+    status: ScheduleStatus.UPCOMING,
+    notes: "Bulu tangkis rally point maks 42 tanpa deuce • Pindah tempat di poin 21.",
+  },
+  {
     datetime: new Date(Date.now() + 1000 * 60 * 30).toISOString().slice(0, 16), // 30 mins from now
     court: "Meja 1 (Arena Utama)",
     sport: SportType.TABLE_TENNIS,
@@ -124,6 +142,7 @@ export function MatchSchedule({
 }: MatchScheduleProps) {
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState("");
+  const [sportFilter, setSportFilter] = useState<"all" | SportType>("all");
   const [modeFilter, setModeFilter] = useState<"all" | GameMode>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | ScheduleStatus>("all");
   const [viewMode, setViewMode] = useState<"table" | "cards">("table");
@@ -204,7 +223,21 @@ export function MatchSchedule({
   // Sport change handler inside form to adjust target points automatically
   const handleSportChangeInForm = (newSport: SportType) => {
     setFormSport(newSport);
-    setFormTargetPoints(11);
+    if (newSport === SportType.BADMINTON) {
+      setFormTargetPoints(42);
+      setFormBestOfSets(1);
+      setFormDeuceEnabled(false);
+      if (formCourt.toLowerCase().startsWith("meja")) {
+        setFormCourt("Lapangan 1");
+      }
+    } else {
+      setFormTargetPoints(11);
+      setFormBestOfSets(3);
+      setFormDeuceEnabled(true);
+      if (formCourt.toLowerCase().startsWith("lapangan")) {
+        setFormCourt("Meja 1");
+      }
+    }
   };
 
   // Submit form (Add or Edit)
@@ -264,10 +297,11 @@ export function MatchSchedule({
   const handleCopySchedule = () => {
     if (schedules.length === 0) return;
 
-    let text = `🏓 JADWAL PERTANDINGAN SCOREARENA (TENIS MEJA) 🏓\n`;
+    let text = `🏆 JADWAL PERTANDINGAN SCOREARENA 🏆\n`;
     text += `Diperbarui: ${new Date().toLocaleString("id-ID")}\n\n`;
 
     filteredSchedules.forEach((item, idx) => {
+      const sportName = item.sport === SportType.BADMINTON ? "Bulu Tangkis" : "Tenis Meja";
       const modeName = item.mode === GameMode.SINGLES ? "Tunggal" : "Ganda";
       const teamA = item.playerNames.teamAName
         ? `${item.playerNames.teamAName} (${item.playerNames.teamA.join(" & ")})`
@@ -276,7 +310,7 @@ export function MatchSchedule({
         ? `${item.playerNames.teamBName} (${item.playerNames.teamB.join(" & ")})`
         : item.playerNames.teamB.join(" & ");
 
-      text += `${idx + 1}. [${item.court}] ${item.stage ? `[${item.stage}] ` : ""}Tenis Meja (${modeName})\n`;
+      text += `${idx + 1}. [${item.court}] ${item.stage ? `[${item.stage}] ` : ""}${sportName} (${modeName})\n`;
       text += `   ${teamA} VS ${teamB}\n`;
       text += `   Status: ${getStatusLabel(item.status)}\n\n`;
     });
@@ -307,6 +341,9 @@ export function MatchSchedule({
   const filteredSchedules = useMemo(() => {
     return schedules
       .filter((item) => {
+        // Sport filter
+        if (sportFilter !== "all" && item.sport !== sportFilter) return false;
+
         // Mode filter
         if (modeFilter !== "all" && item.mode !== modeFilter) return false;
 
@@ -338,7 +375,7 @@ export function MatchSchedule({
         return true;
       })
       .sort((a, b) => new Date(a.datetime).getTime() - new Date(b.datetime).getTime());
-  }, [schedules, modeFilter, statusFilter, searchQuery]);
+  }, [schedules, sportFilter, modeFilter, statusFilter, searchQuery]);
 
   // Statistics
   const upcomingCount = schedules.filter((s) => s.status === ScheduleStatus.UPCOMING).length;
@@ -455,6 +492,40 @@ export function MatchSchedule({
 
         {/* Filter Controls */}
         <div className="flex flex-wrap items-center gap-2">
+          {/* Sport Filter */}
+          <div className="flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+            <button
+              onClick={() => setSportFilter("all")}
+              className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                sportFilter === "all"
+                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold"
+                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              Semua Cabor
+            </button>
+            <button
+              onClick={() => setSportFilter(SportType.BADMINTON)}
+              className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+                sportFilter === SportType.BADMINTON
+                  ? "bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm font-bold"
+                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <span>🏸</span> Bulu Tangkis
+            </button>
+            <button
+              onClick={() => setSportFilter(SportType.TABLE_TENNIS)}
+              className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+                sportFilter === SportType.TABLE_TENNIS
+                  ? "bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm font-bold"
+                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <span>🏓</span> Tenis Meja
+            </button>
+          </div>
+
           {/* Mode/Format Filter */}
           <div className="flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
             <button
@@ -558,10 +629,21 @@ export function MatchSchedule({
                       <td className="py-4 px-4 align-top">
                         <div className="space-y-1.5">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-base">🏓</span>
-                            <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold font-mono uppercase tracking-wider bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">
-                              Tenis Meja
-                            </span>
+                            {schedule.sport === SportType.BADMINTON ? (
+                              <>
+                                <span className="text-base">🏸</span>
+                                <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold font-mono uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                  Bulu Tangkis
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="text-base">🏓</span>
+                                <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold font-mono uppercase tracking-wider bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">
+                                  Tenis Meja
+                                </span>
+                              </>
+                            )}
                           </div>
                           <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
                             {schedule.mode === GameMode.DOUBLES ? (
@@ -627,13 +709,19 @@ export function MatchSchedule({
                       <td className="py-4 px-4 align-top">
                         <div className="space-y-1 font-mono text-[11px]">
                           <div className="font-bold text-slate-800 dark:text-slate-200">
-                            Target {schedule.targetPoints} Poin
+                            {schedule.sport === SportType.BADMINTON && !schedule.deuceEnabled
+                              ? `Maks ${schedule.targetPoints} Poin`
+                              : `Target ${schedule.targetPoints} Poin`}
                           </div>
                           <div className="text-slate-500">
-                            Best of {schedule.bestOfSets} Set
+                            {schedule.bestOfSets === 1 ? "1 Game Langsung" : `Best of ${schedule.bestOfSets} Set`}
                           </div>
                           <div className="text-[10px] text-slate-400">
-                            {schedule.deuceEnabled ? "⚡ Jus Aktif" : "Tanpa Jus"}
+                            {schedule.deuceEnabled
+                              ? "⚡ Jus Aktif"
+                              : schedule.sport === SportType.BADMINTON
+                              ? "🔄 Tanpa Jus • Pindah 21"
+                              : "Tanpa Jus"}
                           </div>
                         </div>
                       </td>
@@ -774,6 +862,7 @@ export function MatchSchedule({
                       className="w-full appearance-none bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-violet-500 rounded-xl px-3 py-2 pr-9 text-xs text-slate-900 dark:text-white font-bold outline-none cursor-pointer"
                     >
                       <option value={SportType.TABLE_TENNIS}>🏓 Tenis Meja (Pingpong)</option>
+                      <option value={SportType.BADMINTON}>🏸 Bulu Tangkis (Rally 42 Poin)</option>
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
                       <ChevronDown className="w-3.5 h-3.5" />
@@ -818,13 +907,13 @@ export function MatchSchedule({
 
                 <div>
                   <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase block mb-1">
-                    Meja Pertandingan
+                    {formSport === SportType.BADMINTON ? "Lapangan Pertandingan" : "Meja Pertandingan"}
                   </label>
                   <input
                     type="text"
                     value={formCourt}
                     onChange={(e) => setFormCourt(e.target.value)}
-                    placeholder="Contoh: Meja 1, Meja 2"
+                    placeholder={formSport === SportType.BADMINTON ? "Contoh: Lapangan 1, Lapangan 2" : "Contoh: Meja 1, Meja 2"}
                     required
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-violet-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                   />

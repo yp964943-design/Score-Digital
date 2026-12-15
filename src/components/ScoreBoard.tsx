@@ -144,6 +144,10 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
       rightTeam: "B",
     },
     durationSeconds: 0,
+    servesInCurrentTurn: 0,
+    hasSwitchedAt21: false,
+    badmintonRightPlayerA: 0,
+    badmintonRightPlayerB: 0,
     history: [],
   });
 
@@ -160,6 +164,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
     countdown: number;
   } | null>(null);
   const [newSetIntro, setNewSetIntro] = useState<number | null>(null);
+  const [sideSwitch21Toast, setSideSwitch21Toast] = useState<boolean>(false);
   const [hasNotifiedDeciding5, setHasNotifiedDeciding5] = useState<boolean>(false);
 
   // Instant Manual TTS Announcement
@@ -187,7 +192,9 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
       null,
       undefined,
       undefined,
-      state.currentSetIndex
+      state.currentSetIndex,
+      settings.deuceEnabled,
+      false
     );
   };
 
@@ -262,6 +269,11 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
       receivingPlayerIndex: currentState.receivingPlayerIndex,
       isMatchOver: currentState.isMatchOver,
       setScores: [...currentState.setScores],
+      servesInCurrentTurn: currentState.servesInCurrentTurn,
+      courtSides: { ...currentState.courtSides },
+      hasSwitchedAt21: currentState.hasSwitchedAt21,
+      badmintonRightPlayerA: currentState.badmintonRightPlayerA,
+      badmintonRightPlayerB: currentState.badmintonRightPlayerB,
     };
     return [...currentState.history, snap];
   };
@@ -313,6 +325,10 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
           servingTeam: winner, // Winner of previous set serves first
           servingPlayerIndex: 0,
           receivingPlayerIndex: 0,
+          servesInCurrentTurn: 0,
+          hasSwitchedAt21: false,
+          badmintonRightPlayerA: 0,
+          badmintonRightPlayerB: 0,
           courtSides: nextCourtSides,
           history: nextHistory,
         };
@@ -374,10 +390,22 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
         countdown: 10,
       });
     } else {
+      const isSideSwitchAt21Pre =
+        isBadminton && !state.hasSwitchedAt21 && (nextScoreA === 21 || nextScoreB === 21);
+
+      if (isSideSwitchAt21Pre) {
+        setSideSwitch21Toast(true);
+        setTimeout(() => {
+          setSideSwitch21Toast(false);
+        }, 3500);
+      }
+
       if (audioEnabled) {
         const isGamePointA = nextScoreA >= settings.targetPoints - 1 && nextScoreA > nextScoreB;
         const isGamePointB = nextScoreB >= settings.targetPoints - 1 && nextScoreB > nextScoreA;
-        if (isGamePointA || isGamePointB) {
+        if (isSideSwitchAt21Pre) {
+          playSound("switch");
+        } else if (isGamePointA || isGamePointB) {
           playSound("special");
         } else {
           playSound("point");
@@ -392,6 +420,12 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
       let nextServingTeam = prev.servingTeam;
       let nextServingPlayer = prev.servingPlayerIndex;
       let nextReceivingPlayer = prev.receivingPlayerIndex;
+      let nextServesInCurrentTurn = prev.servesInCurrentTurn;
+      let nextCourtSides = prev.courtSides;
+      let nextHasSwitchedAt21 = prev.hasSwitchedAt21 ?? false;
+      let nextRightA = prev.badmintonRightPlayerA ?? 0;
+      let nextRightB = prev.badmintonRightPlayerB ?? 0;
+      let switchedAt21Now = false;
 
       if (team === "A") {
         nextScoreA += 1;
@@ -399,43 +433,60 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
         nextScoreB += 1;
       }
 
-      // --- BADMINTON SERVICE ROTATION LOGIC (BWF STANDARDS) ---
+      // --- BADMINTON SERVICE ROTATION LOGIC (RALLY POINT) ---
       if (isBadminton) {
         if (team === prev.servingTeam) {
-          // Serving team won the point -> serving player rotates positions (singles just updates, doubles shifts courts)
+          // Serving team won the rally -> same player continues serving, serving pair swaps right/left boxes
           if (isDoubles) {
-            // In doubles, only the serving team swaps positions when they score a point on their own serve.
-            nextServingPlayer = prev.servingPlayerIndex === 0 ? 1 : 0;
+            if (team === "A") {
+              nextRightA = 1 - nextRightA;
+            } else {
+              nextRightB = 1 - nextRightB;
+            }
+            nextServingPlayer = prev.servingPlayerIndex;
           }
         } else {
-          // Receiving team won the point -> "Pindah Servis" (Service over)
+          // Receiving team won the rally -> "Pindah Servis" (Service over)
           nextServingTeam = team;
-          
+
           if (isDoubles) {
-            // In doubles, when receivers win a point, who serves?
-            // The service is taken by whichever player of the receiving side is standing in the right or left court
-            // based on the team's score being even/odd.
             const receiverScore = team === "A" ? nextScoreA : nextScoreB;
+            const rightBoxPlayer = team === "A" ? nextRightA : nextRightB;
             // Even score -> Right court player serves. Odd score -> Left court player serves.
-            nextServingPlayer = receiverScore % 2 === 0 ? 0 : 1;
+            nextServingPlayer = receiverScore % 2 === 0 ? rightBoxPlayer : 1 - rightBoxPlayer;
           } else {
             nextServingPlayer = 0;
           }
         }
 
-        // Determine receivers based on serve
+        // Determine receiver based on server's score parity
         const currentServerScore = nextServingTeam === "A" ? nextScoreA : nextScoreB;
-        nextReceivingPlayer = currentServerScore % 2 === 0 ? 0 : 1;
+        if (isDoubles) {
+          const oppRightBoxPlayer = nextServingTeam === "A" ? nextRightB : nextRightA;
+          nextReceivingPlayer = currentServerScore % 2 === 0 ? oppRightBoxPlayer : 1 - oppRightBoxPlayer;
+        } else {
+          nextReceivingPlayer = currentServerScore % 2 === 0 ? 0 : 1;
+        }
 
+        // Pada kedudukan poin 21 pindah tempat
+        if (!nextHasSwitchedAt21 && (nextScoreA === 21 || nextScoreB === 21) && !isSetOver) {
+          nextCourtSides = {
+            leftTeam: prev.courtSides.rightTeam,
+            rightTeam: prev.courtSides.leftTeam,
+          };
+          nextHasSwitchedAt21 = true;
+          switchedAt21Now = true;
+        }
       } else {
         // --- TABLE TENNIS SERVICE ROTATION LOGIC (ITTF STANDARDS) ---
         // Serves rotate every 2 points. If deuce (>=10-10), rotates every 1 point.
-        const totalPoints = nextScoreA + nextScoreB;
         const isDeuceMode = nextScoreA >= 10 && nextScoreB >= 10;
         const serveInterval = isDeuceMode ? 1 : 2;
+        nextServesInCurrentTurn += 1;
 
-        if (totalPoints % serveInterval === 0) {
+        if (nextServesInCurrentTurn >= serveInterval) {
           nextServingTeam = prev.servingTeam === "A" ? "B" : "A";
+          nextServesInCurrentTurn = 0;
           if (isDoubles) {
             // 100% Accurate ITTF standard doubles rotation sequence:
             if (prev.servingTeam === "A" && prev.servingPlayerIndex === 0) {
@@ -495,7 +546,9 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
           isSetOver ? setWinner : null,
           rawScoreA,
           rawScoreB,
-          prev.currentSetIndex
+          prev.currentSetIndex,
+          settings.deuceEnabled,
+          switchedAt21Now
         );
       }
 
@@ -506,6 +559,11 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
         servingTeam: nextServingTeam,
         servingPlayerIndex: nextServingPlayer,
         receivingPlayerIndex: nextReceivingPlayer,
+        servesInCurrentTurn: nextServesInCurrentTurn,
+        courtSides: nextCourtSides,
+        hasSwitchedAt21: nextHasSwitchedAt21,
+        badmintonRightPlayerA: nextRightA,
+        badmintonRightPlayerB: nextRightB,
         history: nextHistory,
       };
     });
@@ -548,6 +606,11 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
         receivingPlayerIndex: snap.receivingPlayerIndex,
         isMatchOver: snap.isMatchOver,
         setScores: snap.setScores,
+        servesInCurrentTurn: snap.servesInCurrentTurn,
+        courtSides: snap.courtSides || prev.courtSides,
+        hasSwitchedAt21: snap.hasSwitchedAt21 ?? prev.hasSwitchedAt21,
+        badmintonRightPlayerA: snap.badmintonRightPlayerA ?? prev.badmintonRightPlayerA,
+        badmintonRightPlayerB: snap.badmintonRightPlayerB ?? prev.badmintonRightPlayerB,
         history: newHistory,
       };
     });
@@ -557,6 +620,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
   // Reset current set score
   const triggerReset = () => {
     setPendingTransition(null);
+    setSideSwitch21Toast(false);
     setHasNotifiedDeciding5(false);
     if (window.confirm("Apakah Anda yakin ingin menyetel ulang skor game ini kembali ke 0 - 0?")) {
       setState((prev) => {
@@ -565,6 +629,10 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
           ...prev,
           currentScoreA: 0,
           currentScoreB: 0,
+          servesInCurrentTurn: 0,
+          hasSwitchedAt21: false,
+          badmintonRightPlayerA: 0,
+          badmintonRightPlayerB: 0,
           history: nextHistory,
         };
       });
@@ -659,6 +727,17 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
   const leftSetsWon = isLeftTeamA ? totalSetsWonA : totalSetsWonB;
   const rightSetsWon = isLeftTeamA ? totalSetsWonB : totalSetsWonA;
 
+  const currentServerScore = state.servingTeam === "A" ? state.currentScoreA : state.currentScoreB;
+  const isEvenServerScore = currentServerScore % 2 === 0;
+  const activeServerPlayerName =
+    state.servingTeam === "A"
+      ? playerNames.teamA[state.servingPlayerIndex] || playerNames.teamA[0] || "Pemain A"
+      : playerNames.teamB[state.servingPlayerIndex] || playerNames.teamB[0] || "Pemain B";
+  const activeReceiverPlayerName =
+    state.servingTeam === "A"
+      ? playerNames.teamB[state.receivingPlayerIndex] || playerNames.teamB[0] || "Pemain B"
+      : playerNames.teamA[state.receivingPlayerIndex] || playerNames.teamA[0] || "Pemain A";
+
   return (
     <div id="live-scoreboard-play-panel" className="space-y-6">
       {/* Dynamic Animated Toast for New Set Start */}
@@ -685,6 +764,30 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
         )}
       </AnimatePresence>
 
+      {/* Toast Notification for Badminton Side Switch at Point 21 */}
+      <AnimatePresence>
+        {sideSwitch21Toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -30, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 450, damping: 25 }}
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-amber-500 text-white shadow-2xl border border-white/30 flex items-center gap-3.5 backdrop-blur-md"
+          >
+            <div className="w-8 h-8 rounded-full bg-white text-emerald-700 flex items-center justify-center font-black font-mono shadow">
+              21
+            </div>
+            <div>
+              <div className="font-extrabold text-sm tracking-wide">POIN 21 TERCAPAI — PINDAH TEMPAT!</div>
+              <div className="text-[11px] text-emerald-50 flex items-center gap-1.5 font-medium">
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                <span>Posisi tim kiri &amp; kanan otomatis bertukar sisi lapangan</span>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Top Header Controls */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/80 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 backdrop-blur-sm shadow-md dark:shadow-xl">
         {/* Navigation & Info */}
@@ -705,12 +808,20 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">PERTANDINGAN AKTIF</h2>
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20 uppercase font-mono">
-                🏓 Tenis Meja
-              </span>
+              {isBadminton ? (
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 uppercase font-mono">
+                  🏸 Bulu Tangkis
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20 uppercase font-mono">
+                  🏓 Tenis Meja
+                </span>
+              )}
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-              Standar ITTF • Target {settings.targetPoints} Poin • {isDoubles ? "Ganda" : "Tunggal"} • {settings.bestOfSets === 1 ? "1 Game Langsung" : `Best of ${settings.bestOfSets} (Target ${targetSetsToWin} Game)`}
+              {isBadminton
+                ? `Rally Point • Maks ${settings.targetPoints} Poin ${settings.deuceEnabled ? "(Deuce)" : "(Tanpa Deuce)"} • Pindah Tempat Poin 21 • ${isDoubles ? "Ganda" : "Tunggal"}`
+                : `Standar ITTF • Target ${settings.targetPoints} Poin • ${isDoubles ? "Ganda" : "Tunggal"} • ${settings.bestOfSets === 1 ? "1 Game Langsung" : `Best of ${settings.bestOfSets} (Target ${targetSetsToWin} Game)`}`}
             </p>
           </div>
         </div>
@@ -804,7 +915,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
       {(() => {
         const setsWonA = state.setScores.filter((s) => s.winner === "A").length;
         const setsWonB = state.setScores.filter((s) => s.winner === "B").length;
-        const isDecidingGame = targetSetsToWin > 1 && setsWonA === targetSetsToWin - 1 && setsWonB === targetSetsToWin - 1;
+        const isDecidingGame = isTableTennis && targetSetsToWin > 1 && setsWonA === targetSetsToWin - 1 && setsWonB === targetSetsToWin - 1;
         const showDeciding5Alert = isDecidingGame && (state.currentScoreA >= 5 || state.currentScoreB >= 5) && !hasNotifiedDeciding5 && !state.isMatchOver && !pendingTransition;
 
         if (!showDeciding5Alert) return null;
@@ -1249,12 +1360,26 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
               {/* Highlight background glow */}
               <div className={`absolute top-0 left-0 right-0 h-1.5 ${leftTeamKey === "A" ? "bg-amber-400" : "bg-cyan-400"}`}></div>
 
-              {/* Server indicator in background */}
-              {state.servingTeam === leftTeamKey && (
-                <div className="absolute top-3 left-4 flex items-center gap-1.5 px-2.5 py-1 bg-amber-400 text-slate-950 rounded-full text-[10px] font-bold font-mono tracking-wide shadow animate-pulse">
-                  <span className="w-1.5 h-1.5 rounded-full bg-slate-950"></span>
-                  MELAKUKAN SERVIS
+              {/* Server / Receiver indicator */}
+              {state.servingTeam === leftTeamKey ? (
+                <div className="absolute top-3 left-4 flex items-center gap-1.5 px-2.5 py-1 bg-amber-400 text-slate-950 rounded-full text-[10px] font-bold font-mono tracking-wide shadow animate-pulse max-w-[60%]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-950 shrink-0"></span>
+                  <span className="truncate">
+                    {isBadminton
+                      ? `SERVIS: ${activeServerPlayerName} (${isEvenServerScore ? "KANAN" : "KIRI"})`
+                      : "MELAKUKAN SERVIS"}
+                  </span>
                 </div>
+              ) : (
+                isBadminton &&
+                isDoubles && (
+                  <div className="absolute top-3 left-4 flex items-center gap-1.5 px-2.5 py-1 bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 rounded-full text-[10px] font-bold font-mono tracking-wide max-w-[60%]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 shrink-0"></span>
+                    <span className="truncate">
+                      TERIMA: {activeReceiverPlayerName} ({isEvenServerScore ? "KANAN" : "KIRI"})
+                    </span>
+                  </div>
+                )
               )}
 
               {/* Set counter display */}
@@ -1333,12 +1458,26 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
               {/* Highlight background glow */}
               <div className={`absolute top-0 left-0 right-0 h-1.5 ${rightTeamKey === "A" ? "bg-amber-400" : "bg-cyan-400"}`}></div>
 
-              {/* Server indicator in background */}
-              {state.servingTeam === rightTeamKey && (
-                <div className="absolute top-3 left-4 flex items-center gap-1.5 px-2.5 py-1 bg-amber-400 text-slate-950 rounded-full text-[10px] font-bold font-mono tracking-wide shadow animate-pulse">
-                  <span className="w-1.5 h-1.5 rounded-full bg-slate-950"></span>
-                  MELAKUKAN SERVIS
+              {/* Server / Receiver indicator */}
+              {state.servingTeam === rightTeamKey ? (
+                <div className="absolute top-3 left-4 flex items-center gap-1.5 px-2.5 py-1 bg-amber-400 text-slate-950 rounded-full text-[10px] font-bold font-mono tracking-wide shadow animate-pulse max-w-[60%]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-950 shrink-0"></span>
+                  <span className="truncate">
+                    {isBadminton
+                      ? `SERVIS: ${activeServerPlayerName} (${isEvenServerScore ? "KANAN" : "KIRI"})`
+                      : "MELAKUKAN SERVIS"}
+                  </span>
                 </div>
+              ) : (
+                isBadminton &&
+                isDoubles && (
+                  <div className="absolute top-3 left-4 flex items-center gap-1.5 px-2.5 py-1 bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 rounded-full text-[10px] font-bold font-mono tracking-wide max-w-[60%]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 shrink-0"></span>
+                    <span className="truncate">
+                      TERIMA: {activeReceiverPlayerName} ({isEvenServerScore ? "KANAN" : "KIRI"})
+                    </span>
+                  </div>
+                )
               )}
 
               {/* Set counter display */}
@@ -1492,6 +1631,10 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
         servingTeam={state.servingTeam}
         servingPlayerIndex={state.servingPlayerIndex}
         receivingPlayerIndex={state.receivingPlayerIndex}
+        servesInCurrentTurn={state.servesInCurrentTurn}
+        badmintonRightPlayerA={state.badmintonRightPlayerA}
+        badmintonRightPlayerB={state.badmintonRightPlayerB}
+        hasSwitchedAt21={state.hasSwitchedAt21}
         courtSides={state.courtSides}
       />
 

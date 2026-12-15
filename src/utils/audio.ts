@@ -279,7 +279,9 @@ export function announceScoreIndonesian(
   completedSetWinner?: "A" | "B" | null,
   completedSetScoreA?: number,
   completedSetScoreB?: number,
-  completedSetIndex?: number
+  completedSetIndex?: number,
+  deuceEnabled: boolean = true,
+  isSideSwitchAt21: boolean = false
 ) {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
 
@@ -304,7 +306,8 @@ export function announceScoreIndonesian(
   const wordScoreA = numberToIndonesianWord(scoreA);
   const wordScoreB = numberToIndonesianWord(scoreB);
 
-  const servicePrefix = isServiceChanged ? "Pindah servis. " : "";
+  const sideSwitchPrefix = isSideSwitchAt21 ? "Poin dua puluh satu, pindah tempat. " : "";
+  const servicePrefix = `${sideSwitchPrefix}${isServiceChanged ? "Pindah servis. " : ""}`;
 
   // 1. If a set (game) has just finished
   if (completedSetWinner) {
@@ -330,8 +333,8 @@ export function announceScoreIndonesian(
   } else if (scoreA === scoreB) {
     if (scoreA === 0) {
       sentence = `Mulai pertandingan. Servis oleh ${serverName}.`;
-    } else if (scoreA >= targetPoints - 1) {
-      sentence = `Jus! Deuce! Skor ${wordScoreA} sama. Servis oleh ${serverName}.`;
+    } else if (deuceEnabled && scoreA >= targetPoints - 1) {
+      sentence = `${sideSwitchPrefix}Jus! Deuce! Skor ${wordScoreA} sama. Servis oleh ${serverName}.`;
     } else {
       sentence = `${servicePrefix}Skor ${wordScoreA} sama. Servis oleh ${serverName}.`;
     }

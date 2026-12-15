@@ -31,8 +31,7 @@ export default function App() {
       if (storedHistory) {
         const parsedHistory = JSON.parse(storedHistory);
         if (Array.isArray(parsedHistory)) {
-          const filtered = parsedHistory.filter((m) => m.sport !== SportType.BADMINTON);
-          setMatchHistory(filtered);
+          setMatchHistory(parsedHistory);
         }
       }
     } catch (e) {
@@ -44,12 +43,7 @@ export default function App() {
       if (storedSchedules) {
         const parsed = JSON.parse(storedSchedules);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const filtered = parsed.filter((item) => item.sport !== SportType.BADMINTON);
-          if (filtered.length > 0) {
-            setSchedules(filtered);
-          } else {
-            initDefaultSchedules();
-          }
+          setSchedules(parsed);
         } else {
           initDefaultSchedules();
         }
@@ -139,7 +133,7 @@ export default function App() {
       targetPoints: scheduledMatch.targetPoints,
       bestOfSets: scheduledMatch.bestOfSets,
       deuceEnabled: scheduledMatch.deuceEnabled,
-      deuceMaxPoints: 99,
+      deuceMaxPoints: scheduledMatch.sport === SportType.BADMINTON ? scheduledMatch.targetPoints : 99,
       customNames: true,
       playerNames: scheduledMatch.playerNames,
     };
@@ -229,7 +223,7 @@ export default function App() {
                   ScoreArena
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
-                  Pencatat Skor Tenis Meja Profesional • ITTF
+                  Pencatat Skor Bulu Tangkis &amp; Tenis Meja Profesional
                 </p>
               </div>
             </div>
@@ -408,7 +402,7 @@ export default function App() {
         {/* GLOBAL APP FOOTER */}
         {!activeMatch && (
           <footer className="mt-16 pt-6 border-t border-slate-200 dark:border-slate-900 text-center text-[11px] text-slate-500 font-mono">
-            <p>ScoreArena • Aplikasi Papan Skor Digital Tenis Meja</p>
+            <p>ScoreArena • Aplikasi Papan Skor Digital Bulu Tangkis &amp; Tenis Meja</p>
             <p className="mt-1 text-slate-400 dark:text-slate-600">Disimpan secara lokal di browser Anda • Mendukung pengumuman suara & switch tema terang/gelap</p>
           </footer>
         )}

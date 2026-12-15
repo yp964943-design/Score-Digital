@@ -24,10 +24,19 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
   const [teamAName, setTeamAName] = useState("TIM A");
   const [teamBName, setTeamBName] = useState("TIM B");
 
-  // Sync default target points when sport changes
+  // Sync default target points & rules when sport changes
   useEffect(() => {
-    setTargetPoints(11);
-    setDeuceMaxPoints(99); // No practical limit for Table Tennis
+    if (sport === SportType.BADMINTON) {
+      setTargetPoints(42);
+      setDeuceEnabled(false);
+      setDeuceMaxPoints(42);
+      setBestOfSets(1);
+    } else {
+      setTargetPoints(11);
+      setDeuceEnabled(true);
+      setDeuceMaxPoints(99); // No practical limit for Table Tennis
+      setBestOfSets(3);
+    }
   }, [sport]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -104,7 +113,7 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
               className="text-xs font-bold text-slate-700 dark:text-slate-300 font-mono tracking-wider uppercase flex items-center justify-between"
             >
               <span>Cabang Olahraga</span>
-              <span className="text-base">🏓</span>
+              <span className="text-base">{sport === SportType.BADMINTON ? "🏸" : "🏓"}</span>
             </label>
             <div className="relative">
               <select
@@ -114,13 +123,16 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
                 className="w-full appearance-none bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 focus:border-violet-500 dark:focus:border-violet-500 rounded-xl px-3.5 py-2.5 pr-10 text-xs sm:text-sm font-bold text-slate-900 dark:text-white outline-none cursor-pointer transition-colors shadow-sm"
               >
                 <option value={SportType.TABLE_TENNIS}>🏓 Tenis Meja (Pingpong)</option>
+                <option value={SportType.BADMINTON}>🏸 Bulu Tangkis (Rally 42 Poin)</option>
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
                 <ChevronDown className="w-4 h-4" />
               </div>
             </div>
             <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-              Standar ITTF: 11 Poin, Deuce selisih 2 poin
+              {sport === SportType.BADMINTON
+                ? "Rally Point: Maks 42 poin tanpa deuce • Pindah tempat poin 21"
+                : "Standar ITTF: 11 Poin, Deuce selisih 2 poin"}
             </p>
           </div>
 
@@ -174,10 +186,20 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
                 onChange={(e) => setBestOfSets(Number(e.target.value))}
                 className="w-full appearance-none bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 focus:border-violet-500 dark:focus:border-violet-500 rounded-xl px-3.5 py-2.5 pr-10 text-xs sm:text-sm font-bold text-slate-900 dark:text-white outline-none cursor-pointer transition-colors shadow-sm"
               >
-                <option value={1}>1 Game Langsung (1 Game Selesai)</option>
+                <option value={1}>
+                  {sport === SportType.BADMINTON
+                    ? "1 Game Langsung (42 Poin Selesai)"
+                    : "1 Game Langsung (1 Game Selesai)"}
+                </option>
                 <option value={3}>Best of 3 Games (Menang 2 Game)</option>
-                <option value={5}>Best of 5 Games (Menang 3 Game - Standar Resmi ITTF)</option>
-                <option value={7}>Best of 7 Games (Menang 4 Game - Standar Olimpiade/Dunia)</option>
+                <option value={5}>
+                  {sport === SportType.BADMINTON
+                    ? "Best of 5 Games (Menang 3 Game)"
+                    : "Best of 5 Games (Menang 3 Game - Standar Resmi ITTF)"}
+                </option>
+                {sport === SportType.TABLE_TENNIS && (
+                  <option value={7}>Best of 7 Games (Menang 4 Game - Standar Olimpiade/Dunia)</option>
+                )}
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
                 <ChevronDown className="w-4 h-4" />
@@ -185,8 +207,8 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
             </div>
             <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
               {bestOfSets === 1
-                ? "Format 1 game langsung selesai (11 poin)"
-                : `Aturan ITTF: Pemenang adalah yang pertama meraih ${Math.ceil(bestOfSets / 2)} kemenangan game`}
+                ? `Format 1 game langsung selesai (${targetPoints} poin)`
+                : `Pemenang adalah yang pertama meraih ${Math.ceil(bestOfSets / 2)} kemenangan game`}
             </p>
           </div>
         </div>
@@ -194,10 +216,10 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
         {/* Ringkasan Format Terpilih */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-50 dark:bg-slate-950/80 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-xl">🏓</span>
+            <span className="text-xl">{sport === SportType.BADMINTON ? "🏸" : "🏓"}</span>
             <div>
               <span className="font-extrabold text-slate-900 dark:text-white">
-                Tenis Meja
+                {sport === SportType.BADMINTON ? "Bulu Tangkis" : "Tenis Meja"}
               </span>
               <span className="mx-1.5 text-slate-400">•</span>
               <span className="text-slate-600 dark:text-slate-300 font-medium">
@@ -205,10 +227,17 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20">
-              Target {targetPoints} Poin
+              {sport === SportType.BADMINTON && !deuceEnabled
+                ? `Maks ${targetPoints} Poin (Tanpa Deuce)`
+                : `Target ${targetPoints} Poin`}
             </span>
+            {sport === SportType.BADMINTON && (
+              <span className="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                Pindah Tempat Poin 21
+              </span>
+            )}
             <span className="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
               {bestOfSets === 1 ? "1 Game Langsung" : `Best of ${bestOfSets} (Target ${Math.ceil(bestOfSets / 2)} Game)`}
             </span>
@@ -260,7 +289,9 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase flex items-center justify-between">
               <span>Batas Maksimal Poin</span>
-              <span className="text-[9px] text-slate-400 dark:text-slate-500 lowercase">(ITTF: Bebas / 99)</span>
+              <span className="text-[9px] text-slate-400 dark:text-slate-500 lowercase">
+                {sport === SportType.BADMINTON ? "(Maks 42 tanpa deuce)" : "(ITTF: Bebas / 99)"}
+              </span>
             </label>
             <input
               type="number"

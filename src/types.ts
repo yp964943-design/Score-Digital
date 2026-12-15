@@ -18,10 +18,10 @@ export interface PlayerNames {
 export interface MatchSettings {
   sport: SportType;
   mode: GameMode;
-  targetPoints: number; // 21 for Badminton, 11 for Table Tennis
-  bestOfSets: number; // 1, 3, 5 sets
+  targetPoints: number; // 42 for Badminton (no deuce), 11 for Table Tennis
+  bestOfSets: number; // 1, 3, 5, 7 sets
   deuceEnabled: boolean;
-  deuceMaxPoints: number; // 30 for Badminton, no limit (or e.g. 99) for Table Tennis
+  deuceMaxPoints: number; // 42 for Badminton, no limit (99) for Table Tennis
   customNames: boolean;
   playerNames: PlayerNames;
 }
@@ -80,6 +80,10 @@ export interface LiveMatchState {
     rightTeam: "A" | "B";
   };
   durationSeconds: number;
+  servesInCurrentTurn: number;
+  hasSwitchedAt21?: boolean;
+  badmintonRightPlayerA?: number;
+  badmintonRightPlayerB?: number;
   history: UndoState[]; // for undo functionality
 }
 
@@ -92,4 +96,12 @@ export interface UndoState {
   receivingPlayerIndex: number;
   isMatchOver: boolean;
   setScores: SetScore[];
+  servesInCurrentTurn: number;
+  courtSides?: {
+    leftTeam: "A" | "B";
+    rightTeam: "A" | "B";
+  };
+  hasSwitchedAt21?: boolean;
+  badmintonRightPlayerA?: number;
+  badmintonRightPlayerB?: number;
 }
