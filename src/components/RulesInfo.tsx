@@ -131,7 +131,7 @@ export const RulesInfo: React.FC = () => {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
-                <span><strong>Pergantian Game:</strong> Pemain yang menerima servis pertama di game sebelumnya akan menjadi pihak yang melakukan servis pertama di game berikutnya (ganda: Set 1 <strong>A1 → B1</strong>, Set 2 <strong>B1 → A1</strong>, Set 3 <strong>A1 → B1</strong>, dan seterusnya).</span>
+                <span><strong>Pergantian Game:</strong> Pemenang pada set sebelumnya menjadi pihak yang melakukan servis pertama di set berikutnya.</span>
               </li>
             </ul>
           </div>

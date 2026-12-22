@@ -130,29 +130,27 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
     setIsInitialServeModalOpen(true);
   };
 
-  // Helper: ITTF Table Tennis doubles alternate starting serve every set
-  // Set 1, 3, 5... (0-indexed even): initialServe (default A1 -> B1)
-  // Set 2, 4, 6... (0-indexed odd): reversed initialServe (default B1 -> A1)
-  const getTableTennisDoublesStartForSet = (
-    setIndex: number,
+  // Helper: Next set service starts with the winner of the previous set.
+  // For Table Tennis doubles, preserve the selected diagonal pair ordering for that winning team.
+  const getTableTennisDoublesStartForWinner = (
+    winnerTeam: "A" | "B",
     base = initialServe
   ): {
     servingTeam: "A" | "B";
     servingPlayerIndex: number;
     receivingPlayerIndex: number;
   } => {
-    const isEvenSetNumber = setIndex % 2 === 1;
-    if (isEvenSetNumber) {
+    if (winnerTeam === base.servingTeam) {
       return {
-        servingTeam: base.servingTeam === "A" ? "B" : "A",
-        servingPlayerIndex: base.receivingPlayerIndex,
-        receivingPlayerIndex: base.servingPlayerIndex,
+        servingTeam: base.servingTeam,
+        servingPlayerIndex: base.servingPlayerIndex,
+        receivingPlayerIndex: base.receivingPlayerIndex,
       };
     }
     return {
-      servingTeam: base.servingTeam,
-      servingPlayerIndex: base.servingPlayerIndex,
-      receivingPlayerIndex: base.receivingPlayerIndex,
+      servingTeam: winnerTeam,
+      servingPlayerIndex: base.receivingPlayerIndex,
+      receivingPlayerIndex: base.servingPlayerIndex,
     };
   };
 
@@ -169,17 +167,14 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
     };
     setInitialServe(nextBase);
     if (updateCurrent) {
-      setState((prev) => {
-        const setStart = getTableTennisDoublesStartForSet(prev.currentSetIndex, nextBase);
-        return {
-          ...prev,
-          servingTeam: setStart.servingTeam,
-          servingPlayerIndex: setStart.servingPlayerIndex,
-          receivingPlayerIndex: setStart.receivingPlayerIndex,
-          servesInCurrentTurn: 0,
-          history: saveUndoState(prev),
-        };
-      });
+      setState((prev) => ({
+        ...prev,
+        servingTeam: nextBase.servingTeam,
+        servingPlayerIndex: nextBase.servingPlayerIndex,
+        receivingPlayerIndex: nextBase.receivingPlayerIndex,
+        servesInCurrentTurn: 0,
+        history: saveUndoState(prev),
+      }));
       if (audioEnabled) playSound("switch");
     }
   };
@@ -426,7 +421,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
 
         const doublesSetStart =
           isTableTennis && isDoubles
-            ? getTableTennisDoublesStartForSet(nextSetIndex)
+            ? getTableTennisDoublesStartForWinner(winner)
             : null;
 
         return {
@@ -728,14 +723,24 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
     if (window.confirm("Apakah Anda yakin ingin menyetel ulang skor game ini kembali ke 0 - 0?")) {
       setState((prev) => {
         const nextHistory = saveUndoState(prev);
+        const prevSetWinner =
+          prev.currentSetIndex > 0 ? prev.setScores[prev.currentSetIndex - 1]?.winner : null;
         return {
           ...prev,
           currentScoreA: 0,
           currentScoreB: 0,
           servesInCurrentTurn: 0,
-          ...(isTableTennis && isDoubles
-            ? getTableTennisDoublesStartForSet(prev.currentSetIndex)
-            : {}),
+          ...(prevSetWinner
+            ? isTableTennis && isDoubles
+              ? getTableTennisDoublesStartForWinner(prevSetWinner)
+              : {
+                  servingTeam: prevSetWinner,
+                  servingPlayerIndex: 0,
+                  receivingPlayerIndex: 0,
+                }
+            : isTableTennis && isDoubles
+              ? initialServe
+              : {}),
           hasSwitchedAt21: false,
           badmintonRightPlayerA: 0,
           badmintonRightPlayerB: 0,
@@ -863,11 +868,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
               <div className="font-extrabold text-xs sm:text-sm tracking-wide">SET {newSetIntro} RESMI DIMULAI!</div>
               <div className="text-[11px] text-indigo-100 flex items-center gap-1.5 font-medium">
                 <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
-                <span>
-                  {isTableTennis && isDoubles
-                    ? "Pindah Lapangan • Servis awal bergantian tiap set"
-                    : "Pindah Lapangan • Pemenang set sebelumnya servis pertama"}
-                </span>
+                <span>Pindah Lapangan • Pemenang set sebelumnya servis pertama</span>
               </div>
             </div>
           </motion.div>
@@ -2078,14 +2079,8 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
                     </span>
                     <span className="text-slate-400">↺</span>
                   </div>
-                  <div className="pt-1.5 border-t border-amber-200/60 dark:border-amber-500/20 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-mono text-amber-800/90 dark:text-amber-200/80">
-                    <span>
-                      <strong>Set 1, 3, 5...</strong>: {sPlayers[tempInitialServingPlayerIndex]} → {rPlayers[tempInitialReceivingPlayerIndex]}
-                    </span>
-                    <span>•</span>
-                    <span>
-                      <strong>Set 2, 4, 6...</strong>: {rPlayers[tempInitialReceivingPlayerIndex]} → {sPlayers[tempInitialServingPlayerIndex]}
-                    </span>
+                  <div className="pt-1.5 border-t border-amber-200/60 dark:border-amber-500/20 text-[10px] font-mono text-amber-800/90 dark:text-amber-200/80">
+                    <strong>Set berikutnya:</strong> Pemenang pada set sebelumnya melakukan servis pertama
                   </div>
                 </div>
 

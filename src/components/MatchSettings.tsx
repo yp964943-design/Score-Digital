@@ -624,14 +624,8 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
                 </span>
                 <span className="text-slate-400">↺</span>
               </div>
-              <div className="pt-1.5 border-t border-amber-200/60 dark:border-slate-800 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-amber-800 dark:text-amber-300">
-                <span>
-                  <strong>Set 1, 3, 5...</strong>: {r1} → {r2}
-                </span>
-                <span className="text-slate-400">•</span>
-                <span>
-                  <strong>Set 2, 4, 6...</strong>: {r2} → {r1}
-                </span>
+              <div className="pt-1.5 border-t border-amber-200/60 dark:border-slate-800 text-center text-[10px] text-amber-800 dark:text-amber-300">
+                <strong>Set berikutnya:</strong> Pemenang pada set sebelumnya melakukan servis pertama
               </div>
             </div>
           </div>
