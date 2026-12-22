@@ -15,6 +15,8 @@ import { RulesInfo } from "./components/RulesInfo";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { MatchSchedule, defaultScheduleItems } from "./components/MatchSchedule";
 import { AppLogo } from "./components/AppLogo";
+import { PWAInstallButton } from "./components/PWAInstallButton";
+import { OfflineIndicator } from "./components/OfflineIndicator";
 import { Calendar, BookOpen, Settings, BarChart2, Activity, Clock } from "lucide-react";
 
 export default function App() {
@@ -229,7 +231,8 @@ export default function App() {
                   </p>
                 </div>
               </div>
-              <div className="lg:hidden shrink-0">
+              <div className="flex items-center gap-2 lg:hidden shrink-0">
+                <PWAInstallButton />
                 <ThemeToggle variant="default" />
               </div>
             </div>
@@ -300,8 +303,9 @@ export default function App() {
                 </button>
               </nav>
 
-              {/* Theme Switcher in Desktop Header */}
-              <div className="hidden lg:block shrink-0">
+              {/* Theme Switcher & Install Button in Desktop Header */}
+              <div className="hidden lg:flex items-center gap-2 shrink-0">
+                <PWAInstallButton />
                 <ThemeToggle variant="default" />
               </div>
             </div>
@@ -421,6 +425,7 @@ export default function App() {
           </footer>
         )}
       </div>
+      <OfflineIndicator />
     </div>
   );
 }
