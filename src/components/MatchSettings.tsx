@@ -101,23 +101,23 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
     <form
       id="match-settings-form"
       onSubmit={handleSubmit}
-      className="space-y-6 max-w-2xl mx-auto"
+      className="space-y-5 sm:space-y-6 max-w-4xl mx-auto"
     >
       {/* PENGATURAN UTAMA: DROPDOWN CABANG OLAHRAGA, KATEGORI, DAN JUMLAH GAME */}
-      <div className="bg-white dark:bg-slate-900/40 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-violet-500/10 text-violet-600 dark:text-violet-400 rounded-lg">
+      <div className="bg-white dark:bg-slate-900/40 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 sm:space-y-5">
+        <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="flex items-start gap-2.5">
+            <div className="p-1.5 bg-violet-500/10 text-violet-600 dark:text-violet-400 rounded-lg shrink-0 mt-0.5">
               <Layers className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Format & Kategori Pertandingan</h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Pilih cabang olahraga, kategori tanding, dan jumlah game melalui menu dropdown</p>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilih cabang olahraga, kategori tanding, dan jumlah game melalui menu dropdown</p>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
           {/* 1. Dropdown Pilihan Cabang Olahraga */}
           <div className="space-y-1.5">
             <label
@@ -258,16 +258,16 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
       </div>
 
       {/* Advanced Score Configurations */}
-      <div className="p-5 bg-slate-50 dark:bg-slate-900/30 rounded-2xl border border-slate-200 dark:border-slate-800/80 space-y-4">
-        <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 font-mono flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-800/60 pb-2 mb-2">
-          <Settings2 className="w-3.5 h-3.5 text-violet-500 dark:text-violet-400" />
+      <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-900/30 rounded-2xl border border-slate-200 dark:border-slate-800/80 space-y-4">
+        <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 font-mono flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-800/60 pb-2">
+          <Settings2 className="w-3.5 h-3.5 text-violet-500 dark:text-violet-400 shrink-0" />
           PENGATURAN SKOR & ATURAN JUS (DEUCE)
         </h4>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           {/* Target score points */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase">
+            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase block">
               Target Poin Set
             </label>
             <input
@@ -276,33 +276,38 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
               max="99"
               value={targetPoints}
               onChange={(e) => setTargetPoints(Math.max(1, parseInt(e.target.value) || 0))}
-              className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-violet-500 dark:focus:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold outline-none shadow-sm"
+              className="w-full h-[42px] bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 focus:border-violet-500 dark:focus:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white font-mono tabular-nums font-bold outline-none shadow-sm"
             />
           </div>
 
           {/* Deuce rule toggle */}
-          <div className="space-y-1.5 flex flex-col justify-end">
-            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase mb-1.5">
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase block">
               Sistem Deuce (Jus)
             </span>
-            <label className="relative flex items-center justify-between cursor-pointer p-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800/80 rounded-xl h-[38px] shadow-sm">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Aktifkan</span>
-              <input
-                type="checkbox"
-                checked={deuceEnabled}
-                onChange={(e) => setDeuceEnabled(e.target.checked)}
-                className="sr-only peer"
-              />
-              <div className="w-8 h-4.5 bg-slate-200 dark:bg-slate-800 rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-1.5 after:right-4 after:bg-slate-400 after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-violet-600 dark:peer-checked:bg-violet-500 peer-checked:after:bg-white peer-checked:after:border-transparent"></div>
+            <label className="flex items-center justify-between cursor-pointer px-3 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800/80 rounded-xl h-[42px] shadow-sm">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                {deuceEnabled ? "Aktif" : "Nonaktif"}
+              </span>
+              <span className="relative inline-flex items-center shrink-0">
+                <input
+                  type="checkbox"
+                  checked={deuceEnabled}
+                  onChange={(e) => setDeuceEnabled(e.target.checked)}
+                  className="sr-only peer"
+                />
+                <span className="w-9 h-5 bg-slate-200 dark:bg-slate-800 rounded-full peer-checked:bg-violet-600 dark:peer-checked:bg-violet-500 transition-colors"></span>
+                <span className="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></span>
+              </span>
             </label>
           </div>
 
           {/* Deuce points limit */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase flex items-center justify-between">
-              <span>Batas Maksimal Poin</span>
-              <span className="text-[9px] text-slate-400 dark:text-slate-500 lowercase">
-                {sport === SportType.BADMINTON ? "(Maks 42 tanpa deuce)" : "(ITTF: Bebas / 99)"}
+            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase flex flex-wrap items-center justify-between gap-1">
+              <span>Batas Maksimal</span>
+              <span className="text-[9px] text-slate-400 dark:text-slate-500 lowercase font-normal">
+                {sport === SportType.BADMINTON ? "(maks 42)" : "(ITTF: 99)"}
               </span>
             </label>
             <input
@@ -312,7 +317,7 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
               max="150"
               value={deuceMaxPoints}
               onChange={(e) => setDeuceMaxPoints(Math.max(targetPoints + 1, parseInt(e.target.value) || 0))}
-              className={`w-full bg-white dark:bg-slate-950 border rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold outline-none shadow-sm ${
+              className={`w-full h-[42px] bg-white dark:bg-slate-950 border rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white font-mono tabular-nums font-bold outline-none shadow-sm ${
                 deuceEnabled
                   ? "border-slate-300 dark:border-slate-800 focus:border-violet-500 dark:focus:border-slate-700 opacity-100"
                   : "border-slate-200 dark:border-slate-900 opacity-40 cursor-not-allowed"
@@ -324,8 +329,8 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
 
       {/* Player Names Section */}
       <div className="space-y-3.5">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-bold text-slate-700 dark:text-slate-300 font-mono tracking-wider uppercase">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <label className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 font-mono tracking-wider uppercase">
             Nama Pemain / Tim
           </label>
           <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
@@ -333,14 +338,14 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
               type="checkbox"
               checked={customNames}
               onChange={(e) => setCustomNames(e.target.checked)}
-              className="rounded border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 text-violet-600 focus:ring-0"
+              className="rounded border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 text-violet-600 focus:ring-0 w-4 h-4"
             />
             Kustomisasi Nama Pemain & Tim
           </label>
         </div>
 
         {customNames ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 bg-slate-50 dark:bg-slate-900/30 rounded-2xl border border-slate-200 dark:border-slate-800/80 animate-fadeIn">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 bg-slate-50 dark:bg-slate-900/30 rounded-2xl border border-slate-200 dark:border-slate-800/80 animate-fadeIn">
             {/* Team A configuration */}
             <div className="space-y-3">
               <h4 className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono uppercase tracking-wider">

@@ -205,90 +205,105 @@ export default function App() {
   return (
     <div
       id="app-root"
-      className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans selection:bg-violet-500/30 selection:text-violet-900 dark:selection:text-violet-200 transition-colors duration-200 relative overflow-x-hidden"
+      className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans selection:bg-violet-500/30 selection:text-violet-900 dark:selection:text-violet-200 transition-colors duration-200 relative overflow-x-clip"
     >
       {/* BACKGROUND DECORATIVE GLOW */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-violet-500/10 dark:bg-violet-500/5 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="fixed top-0 left-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="fixed top-1/3 right-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-violet-500/10 dark:bg-violet-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
       {/* MAIN CONTAINER */}
-      <div className="relative max-w-5xl mx-auto px-4 py-6 sm:py-8 sm:px-6 lg:px-8">
+      <div className="relative w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
         {/* APP HEADER */}
         {!activeMatch && (
-          <header className="mb-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 dark:border-slate-900 pb-6">
-            <div className="flex items-center justify-center sm:justify-start gap-3">
-              <AppLogo size="lg" />
-              <div>
-                <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-                  ScoreArena
-                </h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
-                  Pencatat Skor Bulu Tangkis &amp; Tenis Meja Profesional
-                </p>
+          <header className="mb-5 sm:mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 dark:border-slate-900 pb-4 sm:pb-6">
+            {/* Brand + Mobile Theme Toggle */}
+            <div className="flex items-center justify-between gap-3 w-full lg:w-auto">
+              <div className="flex items-center gap-3 min-w-0">
+                <AppLogo size="md" className="sm:w-14 sm:h-14 sm:min-w-[56px] shrink-0" />
+                <div className="min-w-0">
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+                    ScoreArena
+                  </h1>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono truncate">
+                    Papan Skor Bulu Tangkis &amp; Tenis Meja
+                  </p>
+                </div>
+              </div>
+              <div className="lg:hidden shrink-0">
+                <ThemeToggle variant="default" />
               </div>
             </div>
 
-            {/* Header Actions: Navigation Tabs & Theme Toggle */}
-            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
-              <nav className="flex bg-white/90 dark:bg-slate-900/60 p-1 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none">
+            {/* Header Actions: Responsive Navigation Tabs & Desktop Theme Toggle */}
+            <div className="flex items-center justify-between lg:justify-end gap-2.5 w-full lg:w-auto">
+              <nav
+                aria-label="Navigasi Utama"
+                className="grid grid-cols-4 sm:flex items-center w-full sm:w-auto bg-white/90 dark:bg-slate-900/60 p-1 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none gap-0.5 sm:gap-1"
+              >
                 <button
                   onClick={() => setActiveTab("setup")}
-                  className={`flex items-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] sm:min-h-[38px] py-1.5 px-1.5 sm:px-3.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === "setup"
                       ? "bg-slate-100 dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm font-bold"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <Settings className="w-3.5 h-3.5" />
-                  Skor Baru
+                  <Settings className="w-3.5 h-3.5 shrink-0" />
+                  <span>Skor Baru</span>
                 </button>
                 <button
                   onClick={() => setActiveTab("schedule")}
-                  className={`flex items-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] sm:min-h-[38px] py-1.5 px-1.5 sm:px-3.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === "schedule"
                       ? "bg-slate-100 dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm font-bold"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <Clock className="w-3.5 h-3.5" />
-                  Jadwal
-                  {upcomingSchedulesCount > 0 && (
-                    <span className="ml-1 px-1.5 py-0.2 bg-amber-500 text-slate-950 font-black text-[9px] rounded-full">
-                      {upcomingSchedulesCount}
-                    </span>
-                  )}
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                  <span className="flex items-center gap-1">
+                    Jadwal
+                    {upcomingSchedulesCount > 0 && (
+                      <span className="text-[10px] font-mono tabular-nums text-amber-600 dark:text-amber-400 font-bold">
+                        ({upcomingSchedulesCount})
+                      </span>
+                    )}
+                  </span>
                 </button>
                 <button
                   onClick={() => setActiveTab("history")}
-                  className={`flex items-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] sm:min-h-[38px] py-1.5 px-1.5 sm:px-3.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === "history"
                       ? "bg-slate-100 dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm font-bold"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <Calendar className="w-3.5 h-3.5" />
-                  Riwayat
-                  {totalMatches > 0 && (
-                    <span className="ml-1 px-1.5 py-0.2 bg-violet-500 text-white dark:text-slate-950 font-black text-[9px] rounded-full">
-                      {totalMatches}
-                    </span>
-                  )}
+                  <Calendar className="w-3.5 h-3.5 shrink-0" />
+                  <span className="flex items-center gap-1">
+                    Riwayat
+                    {totalMatches > 0 && (
+                      <span className="text-[10px] font-mono tabular-nums text-violet-600 dark:text-violet-400 font-bold">
+                        ({totalMatches})
+                      </span>
+                    )}
+                  </span>
                 </button>
                 <button
                   onClick={() => setActiveTab("rules")}
-                  className={`flex items-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] sm:min-h-[38px] py-1.5 px-1.5 sm:px-3.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === "rules"
                       ? "bg-slate-100 dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm font-bold"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  Aturan
+                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                  <span>Aturan</span>
                 </button>
               </nav>
 
-              {/* Theme Switcher in Main Header */}
-              <ThemeToggle variant="default" />
+              {/* Theme Switcher in Desktop Header */}
+              <div className="hidden lg:block shrink-0">
+                <ThemeToggle variant="default" />
+              </div>
             </div>
           </header>
         )}
@@ -304,56 +319,55 @@ export default function App() {
           </div>
         ) : (
           /* STANDARD DASHBOARD TABS */
-          <main className="space-y-6">
+          <main className="space-y-4 sm:space-y-6">
             {/* Summary Statistics Panel (Only on main setup page) */}
             {activeTab === "setup" && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 bg-white/80 dark:bg-slate-900/20 border border-slate-200 dark:border-slate-900 p-4 rounded-2xl shadow-sm dark:shadow-none">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
                 {/* Total games */}
-                <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200/80 dark:border-slate-800/40">
-                  <div className="p-2 bg-violet-500/10 text-violet-600 dark:text-violet-400 rounded-lg">
+                <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 bg-white/90 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none min-w-0">
+                  <div className="p-2 bg-violet-500/10 text-violet-600 dark:text-violet-400 rounded-xl shrink-0">
                     <BarChart2 className="w-4 h-4" />
                   </div>
-                  <div>
-                    <p className="text-[10px] text-slate-500 font-bold font-mono uppercase">Total Sesi</p>
-                    <p className="text-sm font-extrabold text-slate-900 dark:text-white font-mono">{totalMatches} Game</p>
+                  <div className="min-w-0">
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Total Sesi</p>
+                    <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-mono tabular-nums truncate">{totalMatches} Game</p>
                   </div>
                 </div>
 
                 {/* Kategori Tunggal */}
-                <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200/80 dark:border-slate-800/40">
-                  <div className="p-2 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 rounded-lg">
-                    <span className="text-sm">👤</span>
+                <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 bg-white/90 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none min-w-0">
+                  <div className="p-2 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 rounded-xl shrink-0">
+                    <span className="text-sm leading-none block">👤</span>
                   </div>
-                  <div>
-                    <p className="text-[10px] text-slate-500 font-bold font-mono uppercase">Tunggal (1v1)</p>
-                    <p className="text-sm font-extrabold text-slate-900 dark:text-white font-mono">{singlesCount} Sesi</p>
+                  <div className="min-w-0">
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Tunggal (1v1)</p>
+                    <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-mono tabular-nums truncate">{singlesCount} Sesi</p>
                   </div>
                 </div>
 
                 {/* Kategori Ganda */}
-                <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200/80 dark:border-slate-800/40">
-                  <div className="p-2 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-lg">
-                    <span className="text-sm">👥</span>
+                <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 bg-white/90 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none min-w-0">
+                  <div className="p-2 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl shrink-0">
+                    <span className="text-sm leading-none block">👥</span>
                   </div>
-                  <div>
-                    <p className="text-[10px] text-slate-500 font-bold font-mono uppercase">Ganda (2v2)</p>
-                    <p className="text-sm font-extrabold text-slate-900 dark:text-white font-mono">{doublesCount} Sesi</p>
+                  <div className="min-w-0">
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Ganda (2v2)</p>
+                    <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-mono tabular-nums truncate">{doublesCount} Sesi</p>
                   </div>
                 </div>
 
                 {/* Jadwal Terdaftar */}
                 <button
                   onClick={() => setActiveTab("schedule")}
-                  className="flex items-center gap-3 p-3 bg-amber-500/5 hover:bg-amber-500/10 dark:bg-amber-500/10 dark:hover:bg-amber-500/15 rounded-xl border border-amber-500/20 text-left transition-colors cursor-pointer"
+                  className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 bg-amber-500/5 hover:bg-amber-500/10 dark:bg-amber-500/10 dark:hover:bg-amber-500/15 rounded-2xl border border-amber-500/25 text-left transition-colors cursor-pointer min-w-0"
                 >
-                  <div className="p-2 bg-amber-500/15 text-amber-600 dark:text-amber-400 rounded-lg">
+                  <div className="p-2 bg-amber-500/15 text-amber-600 dark:text-amber-400 rounded-xl shrink-0">
                     <Clock className="w-4 h-4" />
                   </div>
-                  <div>
-                    <p className="text-[10px] text-amber-700 dark:text-amber-400 font-bold font-mono uppercase">Jadwal Main</p>
-                    <p className="text-sm font-extrabold text-slate-900 dark:text-white font-mono flex items-center gap-1">
-                      <span>{upcomingSchedulesCount} Agenda</span>
-                      <span className="text-[10px] font-normal text-amber-600 underline ml-0.5">Lihat &rarr;</span>
+                  <div className="min-w-0">
+                    <p className="text-[10px] sm:text-[11px] text-amber-700 dark:text-amber-400 font-medium truncate">Jadwal Main</p>
+                    <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-mono tabular-nums truncate">
+                      {upcomingSchedulesCount} Agenda →
                     </p>
                   </div>
                 </button>
@@ -365,10 +379,10 @@ export default function App() {
               {activeTab === "setup" && (
                 <div className="space-y-6">
                   {/* Active Setup card */}
-                  <div className="bg-white/90 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-2xl backdrop-blur-sm">
-                    <div className="max-w-md mx-auto text-center mb-6 space-y-1">
-                      <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Mulai Pertandingan Baru</h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">Atur preferensi permainan, klik mulai, dan gunakan layar sebagai papan skor langsung.</p>
+                  <div className="bg-white/90 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-2xl backdrop-blur-sm">
+                    <div className="max-w-lg mx-auto text-center mb-5 sm:mb-6 space-y-1">
+                      <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight text-balance">Mulai Pertandingan Baru</h2>
+                      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Atur preferensi permainan, klik mulai, dan gunakan layar sebagai papan skor langsung.</p>
                     </div>
                     <MatchSettings onStartMatch={handleStartMatch} />
                   </div>

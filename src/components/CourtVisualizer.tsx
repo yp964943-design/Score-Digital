@@ -63,16 +63,16 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
       isActiveReceiver: boolean
     ) => (
       <div
-        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all text-[11px] ${
+        className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full border transition-all text-[9px] sm:text-[11px] max-w-[92%] ${
           isActiveServer
-            ? "bg-amber-500/25 border-amber-400 text-amber-100 shadow-md scale-105"
+            ? "bg-amber-500/25 border-amber-400 text-amber-100 shadow-md scale-[1.03]"
             : isActiveReceiver
             ? "bg-cyan-500/20 border-cyan-400 text-cyan-100 shadow-sm"
-            : "bg-slate-900/90 border-slate-700/80 text-slate-400"
+            : "bg-slate-900/90 border-slate-700/80 text-slate-300"
         }`}
       >
         <div
-          className={`w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center ${
+          className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full text-[8px] sm:text-[9px] font-bold flex items-center justify-center shrink-0 ${
             isActiveServer
               ? "bg-amber-400 text-slate-950"
               : isActiveReceiver
@@ -82,8 +82,8 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
         >
           {name.substring(0, 1).toUpperCase()}
         </div>
-        <span className="font-bold truncate max-w-[80px]">{name}</span>
-        {isActiveServer && <span className="text-[10px]">🏸</span>}
+        <span className="font-bold truncate max-w-[58px] sm:max-w-[95px]">{name}</span>
+        {isActiveServer && <span className="text-[9px] sm:text-[10px] shrink-0">🏸</span>}
       </div>
     );
 
@@ -100,15 +100,14 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
     return (
       <div
         id="badminton-court-container"
-        className="flex flex-col items-center justify-center p-4 bg-white/80 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 backdrop-blur-sm shadow-md dark:shadow-none"
+        className="flex flex-col items-center justify-center p-3 sm:p-5 bg-white/80 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 backdrop-blur-sm shadow-md dark:shadow-none"
       >
-        <div className="text-xs font-mono text-slate-600 dark:text-slate-400 mb-3 flex items-center gap-2 font-bold">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          VISUALISASI LAPANGAN BULU TANGKIS (RALLY 42 POIN)
+        <div className="text-[11px] sm:text-xs font-mono text-slate-600 dark:text-slate-400 mb-3 text-center font-bold">
+          Visualisasi Lapangan Bulu Tangkis (Rally 42 Poin)
         </div>
 
         {/* Badminton Court */}
-        <div className="relative w-full max-w-lg aspect-[9/5] bg-emerald-700 rounded-lg border-4 border-white shadow-xl overflow-hidden flex items-center justify-between">
+        <div className="relative w-full max-w-2xl aspect-[4/3] sm:aspect-[9/5] bg-emerald-700 rounded-lg border-[3px] sm:border-4 border-white shadow-xl overflow-hidden flex items-center justify-between">
           {/* Outer singles sidelines (top/bottom inner lines) */}
           <div className="absolute left-0 right-0 top-[8%] bottom-[8%] border-t border-b border-white/40 pointer-events-none"></div>
           {/* Doubles back service lines */}
@@ -185,17 +184,18 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
             >
               {leftTopActive ? (
                 <span
-                  className={`absolute top-1 left-2 font-black text-[7.5px] px-1 rounded shadow uppercase ${
+                  className={`absolute top-1 left-1.5 sm:left-2 font-black text-[6.5px] sm:text-[7.5px] px-1 rounded shadow uppercase max-w-[calc(100%-16px)] truncate ${
                     servingTeam === leftTeam ? "bg-amber-400 text-slate-950" : "bg-cyan-400 text-slate-950"
                   }`}
                 >
-                  {servingTeam === leftTeam ? "SERVIS KIRI (GANJIL)" : "TERIMA KIRI (WAJIB)"}
+                  {servingTeam === leftTeam ? "SERVIS KIRI" : "TERIMA KIRI"}
+                  <span className="hidden sm:inline">{servingTeam === leftTeam ? " (GANJIL)" : " (WAJIB)"}</span>
                 </span>
               ) : (
                 isDoubles &&
                 servingTeam !== leftTeam && (
-                  <span className="absolute top-1 left-2 bg-slate-900/80 text-slate-300 font-bold text-[7px] px-1 rounded uppercase">
-                    PASANGAN (TIDAK TERIMA)
+                  <span className="absolute top-1 left-1.5 sm:left-2 bg-slate-900/80 text-slate-300 font-bold text-[6px] sm:text-[7px] px-1 rounded uppercase max-w-[calc(100%-16px)] truncate">
+                    PASANGAN<span className="hidden sm:inline"> (TIDAK TERIMA)</span>
                   </span>
                 )
               )}
@@ -225,17 +225,18 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
             >
               {leftBottomActive ? (
                 <span
-                  className={`absolute bottom-1 left-2 font-black text-[7.5px] px-1 rounded shadow uppercase ${
+                  className={`absolute bottom-1 left-1.5 sm:left-2 font-black text-[6.5px] sm:text-[7.5px] px-1 rounded shadow uppercase max-w-[calc(100%-16px)] truncate ${
                     servingTeam === leftTeam ? "bg-amber-400 text-slate-950" : "bg-cyan-400 text-slate-950"
                   }`}
                 >
-                  {servingTeam === leftTeam ? "SERVIS KANAN (GENAP)" : "TERIMA KANAN (WAJIB)"}
+                  {servingTeam === leftTeam ? "SERVIS KANAN" : "TERIMA KANAN"}
+                  <span className="hidden sm:inline">{servingTeam === leftTeam ? " (GENAP)" : " (WAJIB)"}</span>
                 </span>
               ) : (
                 isDoubles &&
                 servingTeam !== leftTeam && (
-                  <span className="absolute bottom-1 left-2 bg-slate-900/80 text-slate-300 font-bold text-[7px] px-1 rounded uppercase">
-                    PASANGAN (TIDAK TERIMA)
+                  <span className="absolute bottom-1 left-1.5 sm:left-2 bg-slate-900/80 text-slate-300 font-bold text-[6px] sm:text-[7px] px-1 rounded uppercase max-w-[calc(100%-16px)] truncate">
+                    PASANGAN<span className="hidden sm:inline"> (TIDAK TERIMA)</span>
                   </span>
                 )
               )}
@@ -268,17 +269,18 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
             >
               {rightTopActive ? (
                 <span
-                  className={`absolute top-1 right-2 font-black text-[7.5px] px-1 rounded shadow uppercase ${
+                  className={`absolute top-1 right-1.5 sm:right-2 font-black text-[6.5px] sm:text-[7.5px] px-1 rounded shadow uppercase max-w-[calc(100%-16px)] truncate ${
                     servingTeam === rightTeam ? "bg-amber-400 text-slate-950" : "bg-cyan-400 text-slate-950"
                   }`}
                 >
-                  {servingTeam === rightTeam ? "SERVIS KANAN (GENAP)" : "TERIMA KANAN (WAJIB)"}
+                  {servingTeam === rightTeam ? "SERVIS KANAN" : "TERIMA KANAN"}
+                  <span className="hidden sm:inline">{servingTeam === rightTeam ? " (GENAP)" : " (WAJIB)"}</span>
                 </span>
               ) : (
                 isDoubles &&
                 servingTeam !== rightTeam && (
-                  <span className="absolute top-1 right-2 bg-slate-900/80 text-slate-300 font-bold text-[7px] px-1 rounded uppercase">
-                    PASANGAN (TIDAK TERIMA)
+                  <span className="absolute top-1 right-1.5 sm:right-2 bg-slate-900/80 text-slate-300 font-bold text-[6px] sm:text-[7px] px-1 rounded uppercase max-w-[calc(100%-16px)] truncate">
+                    PASANGAN<span className="hidden sm:inline"> (TIDAK TERIMA)</span>
                   </span>
                 )
               )}
@@ -308,17 +310,18 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
             >
               {rightBottomActive ? (
                 <span
-                  className={`absolute bottom-1 right-2 font-black text-[7.5px] px-1 rounded shadow uppercase ${
+                  className={`absolute bottom-1 right-1.5 sm:right-2 font-black text-[6.5px] sm:text-[7.5px] px-1 rounded shadow uppercase max-w-[calc(100%-16px)] truncate ${
                     servingTeam === rightTeam ? "bg-amber-400 text-slate-950" : "bg-cyan-400 text-slate-950"
                   }`}
                 >
-                  {servingTeam === rightTeam ? "SERVIS KIRI (GANJIL)" : "TERIMA KIRI (WAJIB)"}
+                  {servingTeam === rightTeam ? "SERVIS KIRI" : "TERIMA KIRI"}
+                  <span className="hidden sm:inline">{servingTeam === rightTeam ? " (GANJIL)" : " (WAJIB)"}</span>
                 </span>
               ) : (
                 isDoubles &&
                 servingTeam !== rightTeam && (
-                  <span className="absolute bottom-1 right-2 bg-slate-900/80 text-slate-300 font-bold text-[7px] px-1 rounded uppercase">
-                    PASANGAN (TIDAK TERIMA)
+                  <span className="absolute bottom-1 right-1.5 sm:right-2 bg-slate-900/80 text-slate-300 font-bold text-[6px] sm:text-[7px] px-1 rounded uppercase max-w-[calc(100%-16px)] truncate">
+                    PASANGAN<span className="hidden sm:inline"> (TIDAK TERIMA)</span>
                   </span>
                 )
               )}
@@ -339,12 +342,12 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
         </div>
 
         {/* Badminton Court Status Bar */}
-        <div className="mt-3 w-full max-w-lg bg-slate-950/80 rounded-xl p-2.5 border border-slate-800 flex flex-col gap-1.5 text-center">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono px-2">
-            <div className="flex items-center gap-1.5 text-amber-400 font-bold">
-              <span className="text-sm">🏸</span>
+        <div className="mt-3 w-full max-w-2xl bg-slate-950/85 rounded-xl p-2.5 sm:p-3 border border-slate-800 flex flex-col gap-1.5 text-center">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-[11px] sm:text-xs font-mono px-1 sm:px-2">
+            <div className="flex items-center justify-center sm:justify-start gap-1.5 text-amber-400 font-bold">
+              <span className="text-sm shrink-0">🏸</span>
               <span>
-                SERVIS: {activeServerName} ({isEvenServe ? "Kotak Kanan / Genap" : "Kotak Kiri / Ganjil"})
+                SERVIS: {activeServerName} ({isEvenServe ? "Kanan / Genap" : "Kiri / Ganjil"})
               </span>
             </div>
             <div className="text-[11px] text-cyan-300 font-mono font-bold">
@@ -379,14 +382,13 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
   const servesRemaining = serveInterval - servesCompletedInCurrentPeriod;
 
   return (
-    <div id="table-tennis-court-container" className="flex flex-col items-center justify-center p-4 bg-white/80 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 backdrop-blur-sm shadow-md dark:shadow-none">
-      <div className="text-xs font-mono text-slate-600 dark:text-slate-400 mb-3 flex items-center gap-2 font-bold">
-        <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
-        VISUALISASI MEJA PINGPONG (TENIS MEJA)
+    <div id="table-tennis-court-container" className="flex flex-col items-center justify-center p-3 sm:p-5 bg-white/80 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 backdrop-blur-sm shadow-md dark:shadow-none">
+      <div className="text-[11px] sm:text-xs font-mono text-slate-600 dark:text-slate-400 mb-3 text-center font-bold">
+        Visualisasi Meja Pingpong (Tenis Meja)
       </div>
 
       {/* Table Tennis Table */}
-      <div className="relative w-full max-w-lg aspect-[9/5] bg-emerald-800 rounded-lg border-4 border-white shadow-xl overflow-hidden flex items-center justify-between">
+      <div className="relative w-full max-w-2xl aspect-[4/3] sm:aspect-[9/5] bg-emerald-800 rounded-lg border-[3px] sm:border-4 border-white shadow-xl overflow-hidden flex items-center justify-between">
         {/* Center line (White dashed/solid line dividing the two serving halves) */}
         <div className="absolute top-0 bottom-0 left-0 right-0 border-t border-b border-dashed border-white/50 h-0 m-auto"></div>
         
@@ -400,31 +402,35 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
         {isDoubles ? (
           <div className="relative flex-1 h-full flex flex-col z-20">
             {/* SISI KIRI - TOP HALF (Left Court for left team) */}
-            <div className="flex-1 w-full flex items-center justify-center p-1.5 relative border-b border-dashed border-white/20">
+            <div className="flex-1 w-full flex items-center justify-center p-1 sm:p-1.5 relative border-b border-dashed border-white/20">
               {(() => {
                 const partnerIdx = servingTeam === leftTeam ? (1 - servingPlayerIndex) : (1 - receivingPlayerIndex);
                 const partnerName = leftTeamNames[partnerIdx] || `Pemain ${partnerIdx + 1}`;
                 return (
-                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full border bg-slate-900/95 border-slate-800 text-slate-400 text-[10px]">
-                    <div className="w-4 h-4 rounded-full bg-slate-700 text-white text-[9px] font-bold flex items-center justify-center">
+                  <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-full border bg-slate-900/95 border-slate-800 text-slate-300 text-[9px] sm:text-[10px] max-w-[92%]">
+                    <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-slate-700 text-white text-[8px] sm:text-[9px] font-bold flex items-center justify-center shrink-0">
                       {partnerName.substring(0, 1).toUpperCase()}
                     </div>
-                    <div className="font-medium truncate max-w-[75px]">{partnerName}</div>
+                    <div className="font-medium truncate max-w-[56px] sm:max-w-[90px]">{partnerName}</div>
                   </div>
                 );
               })()}
             </div>
 
             {/* SISI KIRI - BOTTOM HALF (Right Court for left team - Service / Receive box) */}
-            <div className={`flex-1 w-full flex items-center justify-center p-1.5 relative transition-colors duration-300 ${
+            <div className={`flex-1 w-full flex items-center justify-center p-1 sm:p-1.5 relative transition-colors duration-300 ${
               servingTeam === leftTeam
                 ? "bg-amber-400/15"
                 : "bg-cyan-500/10"
             }`}>
               {servingTeam === leftTeam ? (
-                <span className="absolute bottom-1 left-2 bg-amber-400 text-slate-950 font-black text-[7.5px] px-1 rounded shadow uppercase">SERVIS KANAN</span>
+                <span className="absolute bottom-1 left-1.5 sm:left-2 bg-amber-400 text-slate-950 font-black text-[6.5px] sm:text-[7.5px] px-1 rounded shadow uppercase max-w-[calc(100%-16px)] truncate">
+                  SERVIS<span className="hidden sm:inline"> KANAN</span>
+                </span>
               ) : (
-                <span className="absolute bottom-1 left-2 bg-cyan-400 text-slate-950 font-black text-[7.5px] px-1 rounded shadow uppercase">RESERVE KANAN</span>
+                <span className="absolute bottom-1 left-1.5 sm:left-2 bg-cyan-400 text-slate-950 font-black text-[6.5px] sm:text-[7.5px] px-1 rounded shadow uppercase max-w-[calc(100%-16px)] truncate">
+                  TERIMA<span className="hidden sm:inline"> KANAN</span>
+                </span>
               )}
 
               {(() => {
@@ -432,18 +438,18 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
                 const activeName = leftTeamNames[activeIdx] || `Pemain ${activeIdx + 1}`;
                 const isActiveServer = servingTeam === leftTeam;
                 return (
-                  <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all ${
+                  <div className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full border transition-all max-w-[92%] ${
                     isActiveServer
-                      ? "bg-amber-500/25 border-amber-400 text-amber-200 shadow-md scale-105"
-                      : "bg-cyan-500/20 border-cyan-400 text-cyan-200"
-                  } text-[11px]`}>
-                    <div className={`w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center ${
+                      ? "bg-amber-500/25 border-amber-400 text-amber-100 shadow-md scale-[1.03]"
+                      : "bg-cyan-500/20 border-cyan-400 text-cyan-100"
+                  } text-[9px] sm:text-[11px]`}>
+                    <div className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full text-[8px] sm:text-[9px] font-bold flex items-center justify-center shrink-0 ${
                       isActiveServer ? "bg-amber-400 text-slate-950" : "bg-cyan-400 text-slate-950"
                     }`}>
                       {activeName.substring(0, 1).toUpperCase()}
                     </div>
-                    <div className="font-bold truncate max-w-[80px]">{activeName}</div>
-                    {isActiveServer && <span className="text-[10px]">🏓</span>}
+                    <div className="font-bold truncate max-w-[58px] sm:max-w-[95px]">{activeName}</div>
+                    {isActiveServer && <span className="text-[9px] sm:text-[10px] shrink-0">🏓</span>}
                   </div>
                 );
               })()}
@@ -451,23 +457,23 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
           </div>
         ) : (
           /* SINGLES LEFT SIDE */
-          <div className="relative flex-1 h-full flex items-center justify-center p-2 z-20">
+          <div className="relative flex-1 h-full flex items-center justify-center p-1.5 sm:p-2 z-20">
             {(() => {
               const isServing = servingTeam === leftTeam;
               const name = leftTeamNames[0] || "Pemain";
               return (
-                <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border backdrop-blur-sm transition-all ${
+                <div className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border backdrop-blur-sm transition-all max-w-[92%] ${
                   isServing
-                    ? "bg-amber-500/25 border-amber-400 text-amber-200 shadow-lg scale-105"
+                    ? "bg-amber-500/25 border-amber-400 text-amber-100 shadow-lg scale-[1.03]"
                     : "bg-slate-900/80 border-slate-700 text-slate-200"
-                } text-xs`}>
-                  <div className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                } text-[10px] sm:text-xs`}>
+                  <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[9px] sm:text-[10px] font-bold flex items-center justify-center shrink-0 ${
                     isServing ? "bg-amber-400 text-slate-950" : "bg-slate-700 text-white"
                   }`}>
                     {name.substring(0, 1).toUpperCase()}
                   </div>
-                  <span className="font-bold truncate max-w-[100px]">{name}</span>
-                  {isServing && <span className="text-xs">🏓</span>}
+                  <span className="font-bold truncate max-w-[72px] sm:max-w-[120px]">{name}</span>
+                  {isServing && <span className="text-[10px] sm:text-xs shrink-0">🏓</span>}
                 </div>
               );
             })()}
@@ -478,15 +484,19 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
         {isDoubles ? (
           <div className="relative flex-1 h-full flex flex-col z-20">
             {/* SISI KANAN - TOP HALF (Right Court for right team - diagonal to bottom left!) */}
-            <div className={`flex-1 w-full flex items-center justify-center p-1.5 relative transition-colors duration-300 border-b border-dashed border-white/20 ${
+            <div className={`flex-1 w-full flex items-center justify-center p-1 sm:p-1.5 relative transition-colors duration-300 border-b border-dashed border-white/20 ${
               servingTeam === rightTeam
                 ? "bg-amber-400/15"
                 : "bg-cyan-500/10"
             }`}>
               {servingTeam === rightTeam ? (
-                <span className="absolute top-1 right-2 bg-amber-400 text-slate-950 font-black text-[7.5px] px-1 rounded shadow uppercase">SERVIS KANAN</span>
+                <span className="absolute top-1 right-1.5 sm:right-2 bg-amber-400 text-slate-950 font-black text-[6.5px] sm:text-[7.5px] px-1 rounded shadow uppercase max-w-[calc(100%-16px)] truncate">
+                  SERVIS<span className="hidden sm:inline"> KANAN</span>
+                </span>
               ) : (
-                <span className="absolute top-1 right-2 bg-cyan-400 text-slate-950 font-black text-[7.5px] px-1 rounded shadow uppercase">RESERVE KANAN</span>
+                <span className="absolute top-1 right-1.5 sm:right-2 bg-cyan-400 text-slate-950 font-black text-[6.5px] sm:text-[7.5px] px-1 rounded shadow uppercase max-w-[calc(100%-16px)] truncate">
+                  TERIMA<span className="hidden sm:inline"> KANAN</span>
+                </span>
               )}
 
               {(() => {
@@ -494,34 +504,34 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
                 const activeName = rightTeamNames[activeIdx] || `Pemain ${activeIdx + 1}`;
                 const isActiveServer = servingTeam === rightTeam;
                 return (
-                  <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all ${
+                  <div className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full border transition-all max-w-[92%] ${
                     isActiveServer
-                      ? "bg-amber-500/25 border-amber-400 text-amber-200 shadow-md scale-105"
-                      : "bg-cyan-500/20 border-cyan-400 text-cyan-200"
-                  } text-[11px]`}>
-                    <div className={`w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center ${
+                      ? "bg-amber-500/25 border-amber-400 text-amber-100 shadow-md scale-[1.03]"
+                      : "bg-cyan-500/20 border-cyan-400 text-cyan-100"
+                  } text-[9px] sm:text-[11px]`}>
+                    <div className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full text-[8px] sm:text-[9px] font-bold flex items-center justify-center shrink-0 ${
                       isActiveServer ? "bg-amber-400 text-slate-950" : "bg-cyan-400 text-slate-950"
                     }`}>
                       {activeName.substring(0, 1).toUpperCase()}
                     </div>
-                    <div className="font-bold truncate max-w-[80px]">{activeName}</div>
-                    {isActiveServer && <span className="text-[10px]">🏓</span>}
+                    <div className="font-bold truncate max-w-[58px] sm:max-w-[95px]">{activeName}</div>
+                    {isActiveServer && <span className="text-[9px] sm:text-[10px] shrink-0">🏓</span>}
                   </div>
                 );
               })()}
             </div>
 
             {/* SISI KANAN - BOTTOM HALF (Left Court for right team) */}
-            <div className="flex-1 w-full flex items-center justify-center p-1.5 relative">
+            <div className="flex-1 w-full flex items-center justify-center p-1 sm:p-1.5 relative">
               {(() => {
                 const partnerIdx = servingTeam === rightTeam ? (1 - servingPlayerIndex) : (1 - receivingPlayerIndex);
                 const partnerName = rightTeamNames[partnerIdx] || `Pemain ${partnerIdx + 1}`;
                 return (
-                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full border bg-slate-900/95 border-slate-800 text-slate-400 text-[10px]">
-                    <div className="w-4 h-4 rounded-full bg-slate-700 text-white text-[9px] font-bold flex items-center justify-center">
+                  <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-full border bg-slate-900/95 border-slate-800 text-slate-300 text-[9px] sm:text-[10px] max-w-[92%]">
+                    <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-slate-700 text-white text-[8px] sm:text-[9px] font-bold flex items-center justify-center shrink-0">
                       {partnerName.substring(0, 1).toUpperCase()}
                     </div>
-                    <div className="font-medium truncate max-w-[75px]">{partnerName}</div>
+                    <div className="font-medium truncate max-w-[56px] sm:max-w-[90px]">{partnerName}</div>
                   </div>
                 );
               })()}
@@ -529,23 +539,23 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
           </div>
         ) : (
           /* SINGLES RIGHT SIDE */
-          <div className="relative flex-1 h-full flex items-center justify-center p-2 z-20">
+          <div className="relative flex-1 h-full flex items-center justify-center p-1.5 sm:p-2 z-20">
             {(() => {
               const isServing = servingTeam === rightTeam;
               const name = rightTeamNames[0] || "Pemain";
               return (
-                <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border backdrop-blur-sm transition-all ${
+                <div className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border backdrop-blur-sm transition-all max-w-[92%] ${
                   isServing
-                    ? "bg-amber-500/25 border-amber-400 text-amber-200 shadow-lg scale-105"
+                    ? "bg-amber-500/25 border-amber-400 text-amber-100 shadow-lg scale-[1.03]"
                     : "bg-slate-900/80 border-slate-700 text-slate-200"
-                } text-xs`}>
-                  <div className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                } text-[10px] sm:text-xs`}>
+                  <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[9px] sm:text-[10px] font-bold flex items-center justify-center shrink-0 ${
                     isServing ? "bg-amber-400 text-slate-950" : "bg-slate-700 text-white"
                   }`}>
                     {name.substring(0, 1).toUpperCase()}
                   </div>
-                  <span className="font-bold truncate max-w-[100px]">{name}</span>
-                  {isServing && <span className="text-xs">🏓</span>}
+                  <span className="font-bold truncate max-w-[72px] sm:max-w-[120px]">{name}</span>
+                  {isServing && <span className="text-[10px] sm:text-xs shrink-0">🏓</span>}
                 </div>
               );
             })()}
@@ -554,8 +564,8 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
       </div>
 
       {/* Match Table Status Info & Service Rotation Tracker */}
-      <div className="mt-3 w-full max-w-lg bg-slate-950/80 rounded-xl p-2.5 border border-slate-800 flex flex-col gap-1.5 text-center">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono px-2">
+      <div className="mt-3 w-full max-w-2xl bg-slate-950/85 rounded-xl p-2.5 sm:p-3 border border-slate-800 flex flex-col gap-1.5 text-center">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-[11px] sm:text-xs font-mono px-1 sm:px-2">
           <div className="flex items-center gap-1.5 text-amber-400 font-bold">
             <span className="text-sm">🏓</span>
             <span>

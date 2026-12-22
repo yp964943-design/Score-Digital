@@ -5,14 +5,14 @@ export const RulesInfo: React.FC = () => {
   return (
     <div id="rules-info-container" className="space-y-6">
       {/* BADMINTON SECTION */}
-      <div className="bg-white/80 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 backdrop-blur-sm shadow-xl dark:shadow-none space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 text-lg">
+      <div className="bg-white/80 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 backdrop-blur-sm shadow-xl dark:shadow-none space-y-5 sm:space-y-6">
+        <div className="flex items-start gap-3">
+          <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 text-lg shrink-0">
             🏸
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Aturan Bulu Tangkis (Rally Point 42 Poin)</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Sistem rally point dengan batas skor maksimal 42 tanpa deuce dan pindah tempat di poin 21</p>
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight text-balance">Aturan Bulu Tangkis (Rally Point 42 Poin)</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sistem rally point dengan batas skor maksimal 42 tanpa deuce dan pindah tempat di poin 21</p>
           </div>
         </div>
 
@@ -64,14 +64,14 @@ export const RulesInfo: React.FC = () => {
       </div>
 
       {/* TABLE TENNIS SECTION */}
-      <div className="bg-white/80 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 backdrop-blur-sm shadow-xl dark:shadow-none space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-blue-100 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20">
+      <div className="bg-white/80 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 backdrop-blur-sm shadow-xl dark:shadow-none space-y-5 sm:space-y-6">
+        <div className="flex items-start gap-3">
+          <div className="p-2.5 rounded-xl bg-blue-100 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20 shrink-0">
             <BookOpen className="w-5 h-5" />
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Regulasi &amp; Aturan Resmi ITTF Tenis Meja</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Standar resmi International Table Tennis Federation (ITTF Handbook Bagian 2)</p>
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight text-balance">Regulasi &amp; Aturan Resmi ITTF Tenis Meja</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Standar resmi International Table Tennis Federation (ITTF Handbook Bagian 2)</p>
           </div>
         </div>
 

@@ -385,105 +385,93 @@ export function MatchSchedule({
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white/90 dark:bg-slate-900/60 p-5 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-sm backdrop-blur-sm">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2.5 rounded-2xl bg-violet-600/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 border border-violet-500/20">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                Tabel Jadwal Pertandingan
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Kelola jadwal, lapangan, pemain, dan mulai pertandingan langsung ke papan skor digital.
-              </p>
-            </div>
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white/90 dark:bg-slate-900/60 p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-sm backdrop-blur-sm">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="p-2.5 rounded-2xl bg-violet-600/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 border border-violet-500/20 shrink-0">
+            <Calendar className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Tabel Jadwal Pertandingan
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Kelola jadwal, lapangan, pemain, dan mulai pertandingan langsung ke papan skor digital.
+            </p>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             onClick={openAddModal}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs font-mono shadow-md hover:shadow-lg shadow-violet-600/20 transition-all cursor-pointer"
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs font-mono shadow-md hover:shadow-lg shadow-violet-600/20 transition-all cursor-pointer whitespace-nowrap"
             title="Tambah jadwal pertandingan baru"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Tambah Jadwal</span>
           </button>
 
           <button
             onClick={handleCopySchedule}
             disabled={schedules.length === 0}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold font-mono border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold font-mono border border-slate-200 dark:border-slate-700 transition-all cursor-pointer whitespace-nowrap"
             title="Salin ringkasan teks jadwal untuk WhatsApp/pengumuman"
           >
-            {copiedSuccess ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+            {copiedSuccess ? <Check className="w-4 h-4 text-emerald-500 shrink-0" /> : <Copy className="w-4 h-4 shrink-0" />}
             <span>{copiedSuccess ? "Tersalin!" : "Salin Jadwal"}</span>
           </button>
 
           <button
             onClick={onResetDefaultSchedules}
-            className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
+            className="min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 transition-all cursor-pointer shrink-0"
             title="Muat Ulang Contoh Jadwal"
+            aria-label="Muat Ulang Contoh Jadwal"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* QUICK STATS PILLS */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white/80 dark:bg-slate-900/40 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-          <div className="w-2.5 h-8 rounded-full bg-slate-400"></div>
-          <div>
-            <p className="text-[10px] text-slate-500 font-mono uppercase font-bold">Total Terjadwal</p>
-            <p className="text-base font-black text-slate-900 dark:text-white font-mono">{schedules.length}</p>
-          </div>
+      {/* QUICK STATS */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="bg-white/90 dark:bg-slate-900/40 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 min-w-0">
+          <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Total Terjadwal</p>
+          <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-mono tabular-nums mt-0.5">{schedules.length}</p>
         </div>
 
-        <div className="bg-white/80 dark:bg-slate-900/40 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-          <div className="w-2.5 h-8 rounded-full bg-amber-500"></div>
-          <div>
-            <p className="text-[10px] text-amber-600 dark:text-amber-400 font-mono uppercase font-bold">Akan Datang</p>
-            <p className="text-base font-black text-slate-900 dark:text-white font-mono">{upcomingCount}</p>
-          </div>
+        <div className="bg-white/90 dark:bg-slate-900/40 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 min-w-0">
+          <p className="text-[10px] sm:text-[11px] text-amber-600 dark:text-amber-400 font-medium truncate">Akan Datang</p>
+          <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-mono tabular-nums mt-0.5">{upcomingCount}</p>
         </div>
 
-        <div className="bg-white/80 dark:bg-slate-900/40 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-          <div className="w-2.5 h-8 rounded-full bg-emerald-500 animate-pulse"></div>
-          <div>
-            <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono uppercase font-bold">Berlangsung</p>
-            <p className="text-base font-black text-slate-900 dark:text-white font-mono">{inProgressCount}</p>
-          </div>
+        <div className="bg-white/90 dark:bg-slate-900/40 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 min-w-0">
+          <p className="text-[10px] sm:text-[11px] text-emerald-600 dark:text-emerald-400 font-medium truncate">Berlangsung</p>
+          <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-mono tabular-nums mt-0.5">{inProgressCount}</p>
         </div>
 
-        <div className="bg-white/80 dark:bg-slate-900/40 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-          <div className="w-2.5 h-8 rounded-full bg-blue-500"></div>
-          <div>
-            <p className="text-[10px] text-blue-600 dark:text-blue-400 font-mono uppercase font-bold">Selesai</p>
-            <p className="text-base font-black text-slate-900 dark:text-white font-mono">{completedCount}</p>
-          </div>
+        <div className="bg-white/90 dark:bg-slate-900/40 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 min-w-0">
+          <p className="text-[10px] sm:text-[11px] text-blue-600 dark:text-blue-400 font-medium truncate">Selesai</p>
+          <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-mono tabular-nums mt-0.5">{completedCount}</p>
         </div>
       </div>
 
       {/* FILTER & SEARCH BAR */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white/70 dark:bg-slate-900/30 p-3 rounded-2xl border border-slate-200 dark:border-slate-800/60">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 bg-white/80 dark:bg-slate-900/40 p-3 rounded-2xl border border-slate-200 dark:border-slate-800/70">
         {/* Search Input */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-0">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari pemain, tim, lapangan, atau babak..."
-            className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-violet-500"
+            className="w-full min-h-[40px] bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-8 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-violet-500"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+              aria-label="Hapus pencarian"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -493,20 +481,20 @@ export function MatchSchedule({
         {/* Filter Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Sport Filter */}
-          <div className="flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+          <div className="flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs overflow-x-auto max-w-full">
             <button
               onClick={() => setSportFilter("all")}
-              className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 sportFilter === "all"
                   ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              Semua Cabor
+              Semua
             </button>
             <button
               onClick={() => setSportFilter(SportType.BADMINTON)}
-              className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 sportFilter === SportType.BADMINTON
                   ? "bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm font-bold"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -516,7 +504,7 @@ export function MatchSchedule({
             </button>
             <button
               onClick={() => setSportFilter(SportType.TABLE_TENNIS)}
-              className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 sportFilter === SportType.TABLE_TENNIS
                   ? "bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm font-bold"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -527,36 +515,36 @@ export function MatchSchedule({
           </div>
 
           {/* Mode/Format Filter */}
-          <div className="flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+          <div className="flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs">
             <button
               onClick={() => setModeFilter("all")}
-              className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 modeFilter === "all"
                   ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm font-bold"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              Semua Format
+              Semua
             </button>
             <button
               onClick={() => setModeFilter(GameMode.SINGLES)}
-              className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap ${
                 modeFilter === GameMode.SINGLES
                   ? "bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm font-bold"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              <span>👤</span> Tunggal
+              Tunggal
             </button>
             <button
               onClick={() => setModeFilter(GameMode.DOUBLES)}
-              className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap ${
                 modeFilter === GameMode.DOUBLES
                   ? "bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm font-bold"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              <span>👥</span> Ganda
+              Ganda
             </button>
           </div>
 
@@ -564,7 +552,7 @@ export function MatchSchedule({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-[40px] bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
           >
             <option value="all">Semua Status</option>
             <option value={ScheduleStatus.UPCOMING}>Akan Datang</option>
@@ -575,10 +563,10 @@ export function MatchSchedule({
         </div>
       </div>
 
-      {/* SCHEDULE TABLE */}
-      <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/90 rounded-3xl shadow-lg overflow-hidden backdrop-blur-sm">
+      {/* SCHEDULE LIST (Responsive Cards on Mobile/Tablet, Full Table on Desktop) */}
+      <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/90 rounded-2xl sm:rounded-3xl shadow-lg overflow-hidden backdrop-blur-sm">
         {filteredSchedules.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
+          <div className="p-8 sm:p-12 text-center space-y-3">
             <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
               <Calendar className="w-6 h-6" />
             </div>
@@ -590,14 +578,151 @@ export function MatchSchedule({
             </p>
             <button
               onClick={openAddModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold font-mono shadow cursor-pointer mt-2"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold font-mono shadow cursor-pointer mt-2"
             >
               <Plus className="w-3.5 h-3.5" /> Buat Jadwal Baru
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[760px]">
+          <>
+            {/* Mobile & Tablet Card View (< lg) */}
+            <div className="lg:hidden divide-y divide-slate-200 dark:divide-slate-800/80">
+              {filteredSchedules.map((schedule) => (
+                <div key={`card-${schedule.id}`} className="p-4 space-y-3">
+                  {/* Top Row: Court + Sport + Status */}
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-1.5 font-extrabold text-sm text-violet-700 dark:text-violet-300 font-mono">
+                        <MapPin className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{schedule.court}</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
+                          {schedule.sport === SportType.BADMINTON ? "🏸 Bulu Tangkis" : "🏓 Tenis Meja"}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{schedule.mode === GameMode.DOUBLES ? "Ganda" : "Tunggal"}</span>
+                        {schedule.stage && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-semibold text-violet-600 dark:text-violet-400">{schedule.stage}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <select
+                      value={schedule.status}
+                      onChange={(e) =>
+                        handleQuickStatusChange(schedule, e.target.value as ScheduleStatus)
+                      }
+                      aria-label="Ubah status pertandingan"
+                      className={`text-[11px] font-bold font-mono rounded-lg px-2 py-1 border outline-none cursor-pointer shrink-0 ${
+                        schedule.status === ScheduleStatus.UPCOMING
+                          ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25"
+                          : schedule.status === ScheduleStatus.IN_PROGRESS
+                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                          : schedule.status === ScheduleStatus.COMPLETED
+                          ? "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25"
+                          : "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/25"
+                      }`}
+                    >
+                      <option value={ScheduleStatus.UPCOMING}>Akan Datang</option>
+                      <option value={ScheduleStatus.IN_PROGRESS}>Berlangsung</option>
+                      <option value={ScheduleStatus.COMPLETED}>Selesai</option>
+                      <option value={ScheduleStatus.CANCELLED}>Dibatalkan</option>
+                    </select>
+                  </div>
+
+                  {/* Teams Matchup */}
+                  <div className="bg-slate-50 dark:bg-slate-950/60 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800/80 space-y-2">
+                    <div className="flex items-start gap-2 min-w-0">
+                      <span className="w-2 h-2 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+                      <div className="min-w-0">
+                        <p className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm leading-tight truncate">
+                          {schedule.playerNames.teamAName || "Tim A"}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                          {schedule.playerNames.teamA.join(" & ")}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-[10px] font-mono font-bold text-slate-400 pl-4">vs</div>
+                    <div className="flex items-start gap-2 min-w-0">
+                      <span className="w-2 h-2 rounded-full bg-cyan-500 mt-1.5 shrink-0"></span>
+                      <div className="min-w-0">
+                        <p className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm leading-tight truncate">
+                          {schedule.playerNames.teamBName || "Tim B"}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                          {schedule.playerNames.teamB.join(" & ")}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Format + Notes */}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                      {schedule.sport === SportType.BADMINTON && !schedule.deuceEnabled
+                        ? `Maks ${schedule.targetPoints} Poin`
+                        : `Target ${schedule.targetPoints} Poin`}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{schedule.bestOfSets === 1 ? "1 Game Langsung" : `Best of ${schedule.bestOfSets}`}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {schedule.deuceEnabled
+                        ? "Jus Aktif"
+                        : schedule.sport === SportType.BADMINTON
+                        ? "Tanpa Jus · Pindah 21"
+                        : "Tanpa Jus"}
+                    </span>
+                  </div>
+
+                  {schedule.notes && (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">
+                      &ldquo;{schedule.notes}&rdquo;
+                    </p>
+                  )}
+
+                  {/* Actions Row */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      onClick={() => onStartMatchFromSchedule(schedule)}
+                      className="flex-1 flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold shadow-sm transition-all cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Mulai Skor</span>
+                    </button>
+                    <button
+                      onClick={() => openEditModal(schedule)}
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                      title="Edit jadwal"
+                      aria-label="Edit jadwal"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (window.confirm("Hapus jadwal pertandingan ini?")) {
+                          onDeleteSchedule(schedule.id);
+                        }
+                      }}
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-500/10 text-slate-500 hover:text-red-500 border border-slate-200 dark:border-slate-700 hover:border-red-500/20 transition-colors cursor-pointer"
+                      title="Hapus jadwal"
+                      aria-label="Hapus jadwal"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View (lg+) */}
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 text-[11px] font-mono text-slate-500 uppercase tracking-wider">
                   <th className="py-3.5 px-4 font-bold">Lapangan</th>
@@ -817,6 +942,7 @@ export function MatchSchedule({
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
