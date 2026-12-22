@@ -24,6 +24,9 @@ export interface MatchSettings {
   deuceMaxPoints: number; // 42 for Badminton, no limit (99) for Table Tennis
   customNames: boolean;
   playerNames: PlayerNames;
+  initialServingTeam?: "A" | "B";
+  initialServingPlayerIndex?: number; // 0 or 1 (for doubles)
+  initialReceivingPlayerIndex?: number; // 0 or 1 (for doubles)
 }
 
 export enum ScheduleStatus {

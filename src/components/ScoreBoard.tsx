@@ -86,6 +86,28 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
   const [tempTeamAName, setTempTeamAName] = useState<string>(settings.playerNames.teamAName || "TIM A");
   const [tempTeamBName, setTempTeamBName] = useState<string>(settings.playerNames.teamBName || "TIM B");
 
+  // Initial serve config (editable for Table Tennis Doubles)
+  const [initialServe, setInitialServe] = useState<{
+    servingTeam: "A" | "B";
+    servingPlayerIndex: number;
+    receivingPlayerIndex: number;
+  }>({
+    servingTeam: settings.initialServingTeam ?? "A",
+    servingPlayerIndex: settings.initialServingPlayerIndex ?? 0,
+    receivingPlayerIndex: settings.initialReceivingPlayerIndex ?? 0,
+  });
+  const [tempInitialServingTeam, setTempInitialServingTeam] = useState<"A" | "B">(
+    settings.initialServingTeam ?? "A"
+  );
+  const [tempInitialServingPlayerIndex, setTempInitialServingPlayerIndex] = useState<number>(
+    settings.initialServingPlayerIndex ?? 0
+  );
+  const [tempInitialReceivingPlayerIndex, setTempInitialReceivingPlayerIndex] = useState<number>(
+    settings.initialReceivingPlayerIndex ?? 0
+  );
+  const [applyInitialServeNow, setApplyInitialServeNow] = useState<boolean>(true);
+  const [isInitialServeModalOpen, setIsInitialServeModalOpen] = useState<boolean>(false);
+
   const openEditModal = () => {
     setTempPlayerA1(playerNames.teamA[0] || "");
     setTempPlayerA2(playerNames.teamA[1] || "");
@@ -93,7 +115,83 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
     setTempPlayerB2(playerNames.teamB[1] || "");
     setTempTeamAName(playerNames.teamAName || "TIM A");
     setTempTeamBName(playerNames.teamBName || "TIM B");
+    setTempInitialServingTeam(initialServe.servingTeam);
+    setTempInitialServingPlayerIndex(initialServe.servingPlayerIndex);
+    setTempInitialReceivingPlayerIndex(initialServe.receivingPlayerIndex);
+    setApplyInitialServeNow(state.currentScoreA === 0 && state.currentScoreB === 0);
     setIsEditModalOpen(true);
+  };
+
+  const openInitialServeModal = () => {
+    setTempInitialServingTeam(initialServe.servingTeam);
+    setTempInitialServingPlayerIndex(initialServe.servingPlayerIndex);
+    setTempInitialReceivingPlayerIndex(initialServe.receivingPlayerIndex);
+    setApplyInitialServeNow(true);
+    setIsInitialServeModalOpen(true);
+  };
+
+  // Helper: ITTF Table Tennis doubles alternate starting serve every set
+  // Set 1, 3, 5... (0-indexed even): initialServe (default A1 -> B1)
+  // Set 2, 4, 6... (0-indexed odd): reversed initialServe (default B1 -> A1)
+  const getTableTennisDoublesStartForSet = (
+    setIndex: number,
+    base = initialServe
+  ): {
+    servingTeam: "A" | "B";
+    servingPlayerIndex: number;
+    receivingPlayerIndex: number;
+  } => {
+    const isEvenSetNumber = setIndex % 2 === 1;
+    if (isEvenSetNumber) {
+      return {
+        servingTeam: base.servingTeam === "A" ? "B" : "A",
+        servingPlayerIndex: base.receivingPlayerIndex,
+        receivingPlayerIndex: base.servingPlayerIndex,
+      };
+    }
+    return {
+      servingTeam: base.servingTeam,
+      servingPlayerIndex: base.servingPlayerIndex,
+      receivingPlayerIndex: base.receivingPlayerIndex,
+    };
+  };
+
+  const applyInitialServeConfig = (
+    nextTeam: "A" | "B",
+    nextServerIdx: number,
+    nextReceiverIdx: number,
+    updateCurrent: boolean
+  ) => {
+    const nextBase = {
+      servingTeam: nextTeam,
+      servingPlayerIndex: nextServerIdx,
+      receivingPlayerIndex: nextReceiverIdx,
+    };
+    setInitialServe(nextBase);
+    if (updateCurrent) {
+      setState((prev) => {
+        const setStart = getTableTennisDoublesStartForSet(prev.currentSetIndex, nextBase);
+        return {
+          ...prev,
+          servingTeam: setStart.servingTeam,
+          servingPlayerIndex: setStart.servingPlayerIndex,
+          receivingPlayerIndex: setStart.receivingPlayerIndex,
+          servesInCurrentTurn: 0,
+          history: saveUndoState(prev),
+        };
+      });
+      if (audioEnabled) playSound("switch");
+    }
+  };
+
+  const saveInitialServeOnly = () => {
+    applyInitialServeConfig(
+      tempInitialServingTeam,
+      tempInitialServingPlayerIndex,
+      tempInitialReceivingPlayerIndex,
+      applyInitialServeNow
+    );
+    setIsInitialServeModalOpen(false);
   };
 
   const saveEditedNames = () => {
@@ -110,6 +208,16 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
       teamAName: tempTeamAName.trim() || "TIM A",
       teamBName: tempTeamBName.trim() || "TIM B",
     });
+
+    if (isTableTennis && isDoubles) {
+      applyInitialServeConfig(
+        tempInitialServingTeam,
+        tempInitialServingPlayerIndex,
+        tempInitialReceivingPlayerIndex,
+        applyInitialServeNow
+      );
+    }
+
     setIsEditModalOpen(false);
   };
 
@@ -135,9 +243,9 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
     setScores: [],
     currentScoreA: 0,
     currentScoreB: 0,
-    servingTeam: "A",
-    servingPlayerIndex: 0, // A1
-    receivingPlayerIndex: 0, // B1
+    servingTeam: settings.initialServingTeam ?? "A",
+    servingPlayerIndex: settings.initialServingPlayerIndex ?? 0,
+    receivingPlayerIndex: settings.initialReceivingPlayerIndex ?? 0,
     isMatchOver: false,
     courtSides: {
       leftTeam: "A",
@@ -316,15 +424,20 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
           rightTeam: prev.courtSides.rightTeam === "A" ? "B" : "A",
         };
 
+        const doublesSetStart =
+          isTableTennis && isDoubles
+            ? getTableTennisDoublesStartForSet(nextSetIndex)
+            : null;
+
         return {
           ...prev,
           currentSetIndex: nextSetIndex,
           setScores: nextSetScores,
           currentScoreA: 0,
           currentScoreB: 0,
-          servingTeam: winner, // Winner of previous set serves first
-          servingPlayerIndex: 0,
-          receivingPlayerIndex: 0,
+          servingTeam: doublesSetStart ? doublesSetStart.servingTeam : winner,
+          servingPlayerIndex: doublesSetStart ? doublesSetStart.servingPlayerIndex : 0,
+          receivingPlayerIndex: doublesSetStart ? doublesSetStart.receivingPlayerIndex : 0,
           servesInCurrentTurn: 0,
           hasSwitchedAt21: false,
           badmintonRightPlayerA: 0,
@@ -488,20 +601,10 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
           nextServingTeam = prev.servingTeam === "A" ? "B" : "A";
           nextServesInCurrentTurn = 0;
           if (isDoubles) {
-            // 100% Accurate ITTF standard doubles rotation sequence:
-            if (prev.servingTeam === "A" && prev.servingPlayerIndex === 0) {
-              nextServingPlayer = 0;
-              nextReceivingPlayer = 1;
-            } else if (prev.servingTeam === "B" && prev.servingPlayerIndex === 0) {
-              nextServingPlayer = 1;
-              nextReceivingPlayer = 1;
-            } else if (prev.servingTeam === "A" && prev.servingPlayerIndex === 1) {
-              nextServingPlayer = 1;
-              nextReceivingPlayer = 0;
-            } else {
-              nextServingPlayer = 0;
-              nextReceivingPlayer = 0;
-            }
+            // Universal ITTF Rule 2.13.4 doubles rotation sequence:
+            // Previous receiver becomes the new server, and previous server's partner becomes the new receiver.
+            nextServingPlayer = prev.receivingPlayerIndex;
+            nextReceivingPlayer = 1 - prev.servingPlayerIndex;
           }
         }
       }
@@ -630,6 +733,9 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
           currentScoreA: 0,
           currentScoreB: 0,
           servesInCurrentTurn: 0,
+          ...(isTableTennis && isDoubles
+            ? getTableTennisDoublesStartForSet(prev.currentSetIndex)
+            : {}),
           hasSwitchedAt21: false,
           badmintonRightPlayerA: 0,
           badmintonRightPlayerB: 0,
@@ -757,7 +863,11 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
               <div className="font-extrabold text-sm tracking-wide">SET {newSetIntro} RESMI DIMULAI!</div>
               <div className="text-[11px] text-indigo-100 flex items-center gap-1.5 font-medium">
                 <ArrowLeftRight className="w-3.5 h-3.5" />
-                <span>Pindah Lapangan • Pemenang set sebelumnya servis pertama</span>
+                <span>
+                  {isTableTennis && isDoubles
+                    ? "Pindah Lapangan • Servis awal bergantian tiap set"
+                    : "Pindah Lapangan • Pemenang set sebelumnya servis pertama"}
+                </span>
               </div>
             </div>
           </motion.div>
@@ -1569,6 +1679,18 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
               Edit Nama
             </button>
 
+            {/* Edit Initial Service Position (Table Tennis Doubles Only) */}
+            {isTableTennis && isDoubles && (
+              <button
+                onClick={openInitialServeModal}
+                className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold font-mono bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 transition-all cursor-pointer shadow-sm dark:shadow-none"
+                title="Ubah posisi pemain servis awal untuk tenis meja ganda"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                Servis Awal
+              </button>
+            )}
+
             {/* Undo */}
             <button
               onClick={triggerUndo}
@@ -1735,6 +1857,86 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
                   )}
                 </div>
               </div>
+
+              {/* Initial Service Position Editor inside Edit Modal (Table Tennis Doubles) */}
+              {isTableTennis && isDoubles && (() => {
+                const editTeamAPlayers = [
+                  tempPlayerA1.trim() || "Pemain A1",
+                  tempPlayerA2.trim() || "Pemain A2",
+                ];
+                const editTeamBPlayers = [
+                  tempPlayerB1.trim() || "Pemain B1",
+                  tempPlayerB2.trim() || "Pemain B2",
+                ];
+                const sPlayers = tempInitialServingTeam === "A" ? editTeamAPlayers : editTeamBPlayers;
+                const rPlayers = tempInitialServingTeam === "A" ? editTeamBPlayers : editTeamAPlayers;
+                return (
+                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                    <h4 className="text-[11px] font-bold text-amber-600 dark:text-amber-400 font-mono uppercase tracking-wider">
+                      Posisi Servis Awal (Tenis Meja Ganda)
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div>
+                        <label className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mb-1">Tim Servis</label>
+                        <select
+                          value={tempInitialServingTeam}
+                          onChange={(e) => setTempInitialServingTeam(e.target.value as "A" | "B")}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-500 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none cursor-pointer"
+                        >
+                          <option value="A">{tempTeamAName.trim() || "TIM A"}</option>
+                          <option value="B">{tempTeamBName.trim() || "TIM B"}</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mb-1">Servis Awal</label>
+                        <select
+                          value={tempInitialServingPlayerIndex}
+                          onChange={(e) => setTempInitialServingPlayerIndex(Number(e.target.value))}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-500 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none cursor-pointer"
+                        >
+                          <option value={0}>
+                            {tempInitialServingTeam === "A" ? `A1 - ${editTeamAPlayers[0]}` : `B1 - ${editTeamBPlayers[0]}`}
+                          </option>
+                          <option value={1}>
+                            {tempInitialServingTeam === "A" ? `A2 - ${editTeamAPlayers[1]}` : `B2 - ${editTeamBPlayers[1]}`}
+                          </option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mb-1">Penerima Awal</label>
+                        <select
+                          value={tempInitialReceivingPlayerIndex}
+                          onChange={(e) => setTempInitialReceivingPlayerIndex(Number(e.target.value))}
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-cyan-500 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none cursor-pointer"
+                        >
+                          <option value={0}>
+                            {tempInitialServingTeam === "A" ? `B1 - ${editTeamBPlayers[0]}` : `A1 - ${editTeamAPlayers[0]}`}
+                          </option>
+                          <option value={1}>
+                            {tempInitialServingTeam === "A" ? `B2 - ${editTeamBPlayers[1]}` : `A2 - ${editTeamAPlayers[1]}`}
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+                    <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800">
+                      Urutan: <strong className="text-amber-600 dark:text-amber-300">{sPlayers[tempInitialServingPlayerIndex]}</strong> →{" "}
+                      <strong className="text-cyan-600 dark:text-cyan-300">{rPlayers[tempInitialReceivingPlayerIndex]}</strong> →{" "}
+                      {sPlayers[1 - tempInitialServingPlayerIndex]} → {rPlayers[1 - tempInitialReceivingPlayerIndex]} ↺
+                    </p>
+                    {(state.currentScoreA > 0 || state.currentScoreB > 0) && (
+                      <label className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer pt-0.5">
+                        <input
+                          type="checkbox"
+                          checked={applyInitialServeNow}
+                          onChange={(e) => setApplyInitialServeNow(e.target.checked)}
+                          className="rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-0"
+                        />
+                        <span>Terapkan langsung sebagai posisi servis aktif saat ini</span>
+                      </label>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Footer Buttons */}
@@ -1751,12 +1953,163 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ settings, onFinishMatch,
                 onClick={saveEditedNames}
                 className="px-4 py-2 rounded-xl text-xs font-bold font-mono bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-md shadow-indigo-500/10 cursor-pointer"
               >
-                Simpan Nama
+                Simpan Perubahan
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {/* DEDICATED INITIAL SERVICE POSITION MODAL (TABLE TENNIS DOUBLES) */}
+      {isInitialServeModalOpen && isTableTennis && isDoubles && (() => {
+        const playersA = [playerNames.teamA[0] || "Pemain A1", playerNames.teamA[1] || "Pemain A2"];
+        const playersB = [playerNames.teamB[0] || "Pemain B1", playerNames.teamB[1] || "Pemain B2"];
+        const sPlayers = tempInitialServingTeam === "A" ? playersA : playersB;
+        const rPlayers = tempInitialServingTeam === "A" ? playersB : playersA;
+
+        return (
+          <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <ArrowLeftRight className="w-4 h-4 text-amber-500" />
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm">Edit Posisi Servis Awal</h3>
+                </div>
+                <button
+                  onClick={() => setIsInitialServeModalOpen(false)}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-4 space-y-4">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Pilih tim dan pemain yang melakukan servis pertama serta penerima pertama. Urutan rotasi ITTF akan menyesuaikan otomatis.
+                </p>
+
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase block mb-1">
+                      Tim Servis Pertama
+                    </label>
+                    <select
+                      value={tempInitialServingTeam}
+                      onChange={(e) => setTempInitialServingTeam(e.target.value as "A" | "B")}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer"
+                    >
+                      <option value="A">{teamANameLabel} ({playersA.join(" & ")})</option>
+                      <option value="B">{teamBNameLabel} ({playersB.join(" & ")})</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase block mb-1">
+                      Pemain Servis Awal
+                    </label>
+                    <select
+                      value={tempInitialServingPlayerIndex}
+                      onChange={(e) => setTempInitialServingPlayerIndex(Number(e.target.value))}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-amber-300 dark:border-amber-500/40 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer"
+                    >
+                      <option value={0}>
+                        {tempInitialServingTeam === "A" ? `A1 - ${playersA[0]}` : `B1 - ${playersB[0]}`}
+                      </option>
+                      <option value={1}>
+                        {tempInitialServingTeam === "A" ? `A2 - ${playersA[1]}` : `B2 - ${playersB[1]}`}
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-600 dark:text-slate-400 font-mono uppercase block mb-1">
+                      Pemain Penerima Awal (Diagonal)
+                    </label>
+                    <select
+                      value={tempInitialReceivingPlayerIndex}
+                      onChange={(e) => setTempInitialReceivingPlayerIndex(Number(e.target.value))}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-cyan-300 dark:border-cyan-500/40 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer"
+                    >
+                      <option value={0}>
+                        {tempInitialServingTeam === "A" ? `B1 - ${playersB[0]}` : `A1 - ${playersA[0]}`}
+                      </option>
+                      <option value={1}>
+                        {tempInitialServingTeam === "A" ? `B2 - ${playersB[1]}` : `A2 - ${playersA[1]}`}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Rotation Preview */}
+                <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/30 rounded-xl p-3 space-y-1.5">
+                  <div className="text-[10px] font-bold font-mono uppercase text-amber-800 dark:text-amber-300">
+                    Urutan Rotasi Servis ITTF (4 Langkah)
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                    <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-bold">
+                      1. {sPlayers[tempInitialServingPlayerIndex]}
+                    </span>
+                    <span className="text-slate-400">→</span>
+                    <span className="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 font-bold">
+                      2. {rPlayers[tempInitialReceivingPlayerIndex]}
+                    </span>
+                    <span className="text-slate-400">→</span>
+                    <span className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold">
+                      3. {sPlayers[1 - tempInitialServingPlayerIndex]}
+                    </span>
+                    <span className="text-slate-400">→</span>
+                    <span className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold">
+                      4. {rPlayers[1 - tempInitialReceivingPlayerIndex]}
+                    </span>
+                    <span className="text-slate-400">↺</span>
+                  </div>
+                  <div className="pt-1.5 border-t border-amber-200/60 dark:border-amber-500/20 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-mono text-amber-800/90 dark:text-amber-200/80">
+                    <span>
+                      <strong>Set 1, 3, 5...</strong>: {sPlayers[tempInitialServingPlayerIndex]} → {rPlayers[tempInitialReceivingPlayerIndex]}
+                    </span>
+                    <span>•</span>
+                    <span>
+                      <strong>Set 2, 4, 6...</strong>: {rPlayers[tempInitialReceivingPlayerIndex]} → {sPlayers[tempInitialServingPlayerIndex]}
+                    </span>
+                  </div>
+                </div>
+
+                {(state.currentScoreA > 0 || state.currentScoreB > 0) && (
+                  <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={applyInitialServeNow}
+                      onChange={(e) => setApplyInitialServeNow(e.target.checked)}
+                      className="rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-0"
+                    />
+                    <span>Terapkan langsung ke giliran servis saat ini (reset hitungan giliran ke 0)</span>
+                  </label>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="p-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsInitialServeModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-all cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={saveInitialServeOnly}
+                  className="px-4 py-2 rounded-xl text-xs font-bold font-mono bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-md cursor-pointer"
+                >
+                  Simpan Posisi Servis
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* AUDIO & VOICE SETTINGS MODAL */}
       {isAudioModalOpen && (

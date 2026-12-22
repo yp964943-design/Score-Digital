@@ -24,6 +24,11 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
   const [teamAName, setTeamAName] = useState("TIM A");
   const [teamBName, setTeamBName] = useState("TIM B");
 
+  // Initial serving position state (for Table Tennis Doubles)
+  const [initialServingTeam, setInitialServingTeam] = useState<"A" | "B">("A");
+  const [initialServingPlayerIndex, setInitialServingPlayerIndex] = useState<number>(0);
+  const [initialReceivingPlayerIndex, setInitialReceivingPlayerIndex] = useState<number>(0);
+
   // Sync default target points & rules when sport changes
   useEffect(() => {
     if (sport === SportType.BADMINTON) {
@@ -78,6 +83,13 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
         teamAName: customNames ? (teamAName.trim() || "TIM A") : "TIM A",
         teamBName: customNames ? (teamBName.trim() || "TIM B") : "TIM B",
       },
+      ...(sport === SportType.TABLE_TENNIS && mode === GameMode.DOUBLES
+        ? {
+            initialServingTeam,
+            initialServingPlayerIndex,
+            initialReceivingPlayerIndex,
+          }
+        : {}),
     };
 
     // Play sport whistle start sound
@@ -346,7 +358,18 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-medium block mb-1">Pemain A1 (Servis Awal)</label>
+                  <label className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-medium block mb-1">
+                    Pemain A1{" "}
+                    {sport === SportType.TABLE_TENNIS && mode === GameMode.DOUBLES
+                      ? initialServingTeam === "A" && initialServingPlayerIndex === 0
+                        ? "(Servis Awal)"
+                        : initialServingTeam === "B" && initialReceivingPlayerIndex === 0
+                        ? "(Penerima Awal)"
+                        : ""
+                      : mode === GameMode.DOUBLES
+                      ? "(Servis Awal)"
+                      : ""}
+                  </label>
                   <input
                     type="text"
                     value={playerA1}
@@ -358,7 +381,16 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
                 </div>
                 {mode === GameMode.DOUBLES && (
                   <div>
-                    <label className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-medium block mb-1">Pemain A2</label>
+                    <label className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-medium block mb-1">
+                      Pemain A2{" "}
+                      {sport === SportType.TABLE_TENNIS
+                        ? initialServingTeam === "A" && initialServingPlayerIndex === 1
+                          ? "(Servis Awal)"
+                          : initialServingTeam === "B" && initialReceivingPlayerIndex === 1
+                          ? "(Penerima Awal)"
+                          : ""
+                        : ""}
+                    </label>
                     <input
                       type="text"
                       value={playerA2}
@@ -389,7 +421,18 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-medium block mb-1">Pemain B1 (Penerima Awal)</label>
+                  <label className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-medium block mb-1">
+                    Pemain B1{" "}
+                    {sport === SportType.TABLE_TENNIS && mode === GameMode.DOUBLES
+                      ? initialServingTeam === "B" && initialServingPlayerIndex === 0
+                        ? "(Servis Awal)"
+                        : initialServingTeam === "A" && initialReceivingPlayerIndex === 0
+                        ? "(Penerima Awal)"
+                        : ""
+                      : mode === GameMode.DOUBLES
+                      ? "(Penerima Awal)"
+                      : ""}
+                  </label>
                   <input
                     type="text"
                     value={playerB1}
@@ -401,7 +444,16 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
                 </div>
                 {mode === GameMode.DOUBLES && (
                   <div>
-                    <label className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-medium block mb-1">Pemain B2</label>
+                    <label className="text-[10px] text-slate-600 dark:text-slate-400 font-mono font-medium block mb-1">
+                      Pemain B2{" "}
+                      {sport === SportType.TABLE_TENNIS
+                        ? initialServingTeam === "B" && initialServingPlayerIndex === 1
+                          ? "(Servis Awal)"
+                          : initialServingTeam === "A" && initialReceivingPlayerIndex === 1
+                          ? "(Penerima Awal)"
+                          : ""
+                        : ""}
+                    </label>
                     <input
                       type="text"
                       value={playerB2}
@@ -424,6 +476,162 @@ export const MatchSettings: React.FC<MatchSettingsProps> = ({ onStartMatch }) =>
           </div>
         )}
       </div>
+
+      {/* Initial Service Position Section (Table Tennis Doubles Only) */}
+      {sport === SportType.TABLE_TENNIS && mode === GameMode.DOUBLES && (() => {
+        const displayA = [
+          customNames ? (playerA1.trim() || "Pemain A1") : "Tim A1",
+          customNames ? (playerA2.trim() || "Pemain A2") : "Tim A2",
+        ];
+        const displayB = [
+          customNames ? (playerB1.trim() || "Pemain B1") : "Tim B1",
+          customNames ? (playerB2.trim() || "Pemain B2") : "Tim B2",
+        ];
+        const labelTeamA = customNames ? (teamAName.trim() || "TIM A") : "TIM A";
+        const labelTeamB = customNames ? (teamBName.trim() || "TIM B") : "TIM B";
+
+        const serverTeamPlayers = initialServingTeam === "A" ? displayA : displayB;
+        const receiverTeamPlayers = initialServingTeam === "A" ? displayB : displayA;
+
+        const r1 = serverTeamPlayers[initialServingPlayerIndex];
+        const r2 = receiverTeamPlayers[initialReceivingPlayerIndex];
+        const r3 = serverTeamPlayers[1 - initialServingPlayerIndex];
+        const r4 = receiverTeamPlayers[1 - initialReceivingPlayerIndex];
+
+        return (
+          <div className="p-5 bg-amber-50/70 dark:bg-amber-950/20 rounded-2xl border border-amber-200 dark:border-amber-500/30 space-y-4 animate-fadeIn">
+            <div className="flex items-center justify-between border-b border-amber-200/70 dark:border-amber-500/20 pb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="text-base">🏓</span>
+                <div>
+                  <h4 className="text-xs font-bold text-amber-800 dark:text-amber-300 font-mono uppercase tracking-wider">
+                    Posisi Pemain Servis Awal (Tenis Meja Ganda)
+                  </h4>
+                  <p className="text-[11px] text-amber-700/80 dark:text-amber-200/70">
+                    Tentukan tim, pemain servis pertama, dan penerima pertama untuk urutan rotasi ITTF
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {/* Tim Servis Pertama */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="initial-serving-team"
+                  className="text-[10px] font-bold text-slate-700 dark:text-slate-300 font-mono uppercase block"
+                >
+                  Tim Servis Pertama
+                </label>
+                <div className="relative">
+                  <select
+                    id="initial-serving-team"
+                    value={initialServingTeam}
+                    onChange={(e) => setInitialServingTeam(e.target.value as "A" | "B")}
+                    className="w-full appearance-none bg-white dark:bg-slate-950 border border-amber-300 dark:border-amber-500/40 focus:border-amber-500 rounded-xl px-3 py-2 pr-8 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer shadow-sm"
+                  >
+                    <option value="A">{labelTeamA}</option>
+                    <option value="B">{labelTeamB}</option>
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Pemain Servis Awal */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="initial-serving-player"
+                  className="text-[10px] font-bold text-slate-700 dark:text-slate-300 font-mono uppercase block"
+                >
+                  Pemain Servis Awal
+                </label>
+                <div className="relative">
+                  <select
+                    id="initial-serving-player"
+                    value={initialServingPlayerIndex}
+                    onChange={(e) => setInitialServingPlayerIndex(Number(e.target.value))}
+                    className="w-full appearance-none bg-white dark:bg-slate-950 border border-amber-300 dark:border-amber-500/40 focus:border-amber-500 rounded-xl px-3 py-2 pr-8 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer shadow-sm"
+                  >
+                    <option value={0}>
+                      {initialServingTeam === "A" ? `A1 - ${displayA[0]}` : `B1 - ${displayB[0]}`}
+                    </option>
+                    <option value={1}>
+                      {initialServingTeam === "A" ? `A2 - ${displayA[1]}` : `B2 - ${displayB[1]}`}
+                    </option>
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Pemain Penerima Awal */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="initial-receiving-player"
+                  className="text-[10px] font-bold text-slate-700 dark:text-slate-300 font-mono uppercase block"
+                >
+                  Pemain Penerima Awal
+                </label>
+                <div className="relative">
+                  <select
+                    id="initial-receiving-player"
+                    value={initialReceivingPlayerIndex}
+                    onChange={(e) => setInitialReceivingPlayerIndex(Number(e.target.value))}
+                    className="w-full appearance-none bg-white dark:bg-slate-950 border border-cyan-300 dark:border-cyan-500/40 focus:border-cyan-500 rounded-xl px-3 py-2 pr-8 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer shadow-sm"
+                  >
+                    <option value={0}>
+                      {initialServingTeam === "A" ? `B1 - ${displayB[0]}` : `A1 - ${displayA[0]}`}
+                    </option>
+                    <option value={1}>
+                      {initialServingTeam === "A" ? `B2 - ${displayB[1]}` : `A2 - ${displayA[1]}`}
+                    </option>
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Live ITTF 4-Step Rotation Preview */}
+            <div className="bg-white/80 dark:bg-slate-950/70 rounded-xl p-3 border border-amber-200/60 dark:border-slate-800 space-y-2 text-[11px] font-mono">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mr-1">
+                  Urutan Servis:
+                </span>
+                <span className="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-800 dark:text-amber-300 border border-amber-400/40 font-bold">
+                  1. {r1}
+                </span>
+                <span className="text-slate-400">→</span>
+                <span className="px-2 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 font-bold">
+                  2. {r2}
+                </span>
+                <span className="text-slate-400">→</span>
+                <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold">
+                  3. {r3}
+                </span>
+                <span className="text-slate-400">→</span>
+                <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold">
+                  4. {r4}
+                </span>
+                <span className="text-slate-400">↺</span>
+              </div>
+              <div className="pt-1.5 border-t border-amber-200/60 dark:border-slate-800 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-amber-800 dark:text-amber-300">
+                <span>
+                  <strong>Set 1, 3, 5...</strong>: {r1} → {r2}
+                </span>
+                <span className="text-slate-400">•</span>
+                <span>
+                  <strong>Set 2, 4, 6...</strong>: {r2} → {r1}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Start Button */}
       <button

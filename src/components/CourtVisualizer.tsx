@@ -555,11 +555,19 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
 
       {/* Match Table Status Info & Service Rotation Tracker */}
       <div className="mt-3 w-full max-w-lg bg-slate-950/80 rounded-xl p-2.5 border border-slate-800 flex flex-col gap-1.5 text-center">
-        <div className="flex items-center justify-between text-xs font-mono px-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono px-2">
           <div className="flex items-center gap-1.5 text-amber-400 font-bold">
             <span className="text-sm">🏓</span>
             <span>
-              GILIRAN SERVIS: {servingTeam === "A" ? playerNames.teamAName || "TIM A" : playerNames.teamBName || "TIM B"}
+              {isDoubles
+                ? `SERVIS: ${
+                    servingTeam === "A"
+                      ? playerNames.teamA[servingPlayerIndex] || playerNames.teamA[0] || "TIM A"
+                      : playerNames.teamB[servingPlayerIndex] || playerNames.teamB[0] || "TIM B"
+                  }`
+                : `GILIRAN SERVIS: ${
+                    servingTeam === "A" ? playerNames.teamAName || "TIM A" : playerNames.teamBName || "TIM B"
+                  }`}
             </span>
           </div>
           <div className="text-[11px] text-slate-400 font-mono">
@@ -578,7 +586,13 @@ export const CourtVisualizer: React.FC<CourtVisualizerProps> = ({
         </p>
         {isDoubles && (
           <p className="text-[10px] text-slate-400 leading-relaxed font-mono mt-0.5 border-t border-slate-800/40 pt-1">
-            💡 <span className="text-amber-300">Mode Ganda</span>: Servis selalu dimulai dari SISI KANAN menyilang secara diagonal ke SISI KANAN penerima.
+            💡 <span className="text-amber-300">Penerima:</span>{" "}
+            <strong className="text-cyan-300">
+              {servingTeam === "A"
+                ? playerNames.teamB[receivingPlayerIndex] || playerNames.teamB[0] || "Pemain B"
+                : playerNames.teamA[receivingPlayerIndex] || playerNames.teamA[0] || "Pemain A"}
+            </strong>{" "}
+            • Servis dimulai dari SISI KANAN menyilang diagonal ke SISI KANAN penerima.
           </p>
         )}
         {(scoreA === 5 || scoreB === 5) && (
